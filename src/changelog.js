@@ -3,6 +3,16 @@
 // publicación, y mantén igual package.json y el CACHE_NAME de public/sw.js.
 export const CHANGELOG = [
   {
+    version: '1.7.0',
+    date: '2026-11-27',
+    changes: [
+      'Devocional de diciembre: «Conociendo a Jesús», del 4 al 31, con Navidad el día 25',
+      'Cita del mes: ahora puede haber dos versículos; el segundo empieza el día 15 y el primero queda abajo como «Repaso». Con «Ver el siguiente» puedes adelantarte',
+      'La reflexión, las preguntas para escribir y la oración se ven en párrafos separados, más fáciles de leer',
+      'Lectura en voz alta: la «Y» al inicio de una frase ya no se lee como «i griega»'
+    ]
+  },
+  {
     version: '1.6.0',
     date: '2026-11-14',
     changes: [

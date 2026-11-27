@@ -1,17 +1,17 @@
 // WelcomeMemoryModal Component — Portada: eslogan + versículo del mes a memorizar
-import { MONTHLY_MEMORY_VERSES, getMemorizedMap, getMemoryVerseForMonth } from './MonthlyMemoryVerse.js';
+import { MONTHLY_MEMORY_VERSES, getMemorizedMap, getMemoryVerseForDate, countMemorized, isMonthMemorized } from './MonthlyMemoryVerse.js';
 import { esc } from './escape.js';
 import { isNative } from '../platform.js';
 
 export function renderWelcomeMemoryModal(container, { currentDate, onClose }) {
   const currentMonth = currentDate.getMonth() + 1;
-  const item = getMemoryVerseForMonth(currentMonth);
+  const item = getMemoryVerseForDate(currentDate);
 
   const memorizedMap = getMemorizedMap();
-  const memorizedCount = MONTHLY_MEMORY_VERSES.filter((m) => memorizedMap[m.month]).length;
+  const memorizedCount = countMemorized(memorizedMap);
 
   const dots = MONTHLY_MEMORY_VERSES.map((m) => {
-    if (memorizedMap[m.month]) return 'done';
+    if (isMonthMemorized(memorizedMap, m.month)) return 'done';
     if (m.month === currentMonth) return 'current';
     return '';
   });

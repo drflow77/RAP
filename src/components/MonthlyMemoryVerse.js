@@ -84,9 +84,18 @@ export const MONTHLY_MEMORY_VERSES = [
   {
     month: 12,
     monthName: "Diciembre",
-    theme: "Príncipe de Paz",
-    passage: "Isaías 9:6",
-    verse: "Porque un niño nos es nacido, hijo nos es dado... y se llamará su nombre Admirable, Consejero, Dios Fuerte, Padre Eterno, Príncipe de Paz."
+    theme: "Conociendo a Jesús",
+    verses: [
+      {
+        passage: "Juan 1:1",
+        verse: "En el principio era el Verbo, y el Verbo era con Dios, y el Verbo era Dios."
+      },
+      {
+        fromDay: 15,
+        passage: "Lucas 2:14",
+        verse: "¡Gloria a Dios en las alturas, y en la tierra paz, buena voluntad para con los hombres!"
+      }
+    ]
   }
 ];
 
@@ -98,8 +107,39 @@ export function getMemorizedMap() {
   }
 }
 
-export function getMemoryVerseForMonth(month) {
+function getMonthEntry(month) {
   return MONTHLY_MEMORY_VERSES.find((m) => m.month === month) || MONTHLY_MEMORY_VERSES[0];
+}
+
+// Un mes puede tener uno o dos versículos; el segundo empieza en `fromDay`.
+// El primero se guarda como memorizado con la clave del mes («12») para no
+// perder lo que ya marcaron; el segundo, como «12.2».
+export function getMemoryVersesForMonth(month) {
+  const entry = getMonthEntry(month);
+  const list = entry.verses || [{ passage: entry.passage, verse: entry.verse }];
+  return list.map((v, i) => ({
+    ...v,
+    month: entry.month,
+    monthName: entry.monthName,
+    fromDay: v.fromDay || 1,
+    number: i + 1,
+    key: i === 0 ? String(entry.month) : `${entry.month}.${i + 1}`
+  }));
+}
+
+export function getMemoryVerseForDate(date) {
+  const list = getMemoryVersesForMonth(date.getMonth() + 1);
+  return list.filter((v) => v.fromDay <= date.getDate()).pop() || list[0];
+}
+
+export function countMemorized(memorizedMap) {
+  return MONTHLY_MEMORY_VERSES
+    .flatMap((m) => getMemoryVersesForMonth(m.month))
+    .filter((v) => memorizedMap[v.key]).length;
+}
+
+export function isMonthMemorized(memorizedMap, month) {
+  return getMemoryVersesForMonth(month).every((v) => memorizedMap[v.key]);
 }
 
 // Modo práctica: oculta 1 de cada 3 palabras de más de 3 letras.
@@ -114,7 +154,7 @@ function toPracticeText(text) {
 
 // Escuchar la cita: una vez, o tres seguidas para aprenderla de oído (hay
 // quien ya no ve bien la letra y prefiere memorizar escuchando).
-const audioKey = (item, times) => `memory:${item.month}:${times}`;
+const audioKey = (item, times) => `memory:${item.key}:${times}`;
 
 function speechText(item, times) {
   const once = `${item.verse} ${item.passage}.`;
@@ -149,49 +189,76 @@ function memoryAudioControls(item) {
   `;
 }
 
-function bindMemoryAudio(container, item) {
-  const box = container.querySelector('.memory-audio');
-  if (!box) return;
-  // Se busca la tarjeta cada vez: pudo redibujarse mientras leía
+// Cada versículo de la tarjeta tiene sus botones de audio; se redibujan
+// todos porque empezar uno corta al otro.
+function bindMemoryAudio(container, verses) {
   const paint = () => {
-    const current = container.querySelector('.memory-audio');
-    if (!current) return;
-    current.innerHTML = memoryAudioControls(item);
-    bindMemoryAudio(container, item);
+    container.querySelectorAll('.memory-audio[data-memory-key]').forEach((box) => {
+      const item = verses.find((v) => v.key === box.dataset.memoryKey);
+      if (item) box.innerHTML = memoryAudioControls(item);
+    });
+    bindMemoryAudio(container, verses);
   };
-  box.querySelectorAll('[data-memory-audio]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const action = btn.getAttribute('data-memory-audio');
-      if (action === 'stop') notificationService.stopSpeaking();
-      else {
-        const times = Number(action);
-        notificationService.speakText(audioKey(item, times), speechText(item, times), paint);
-      }
-      paint();
+  container.querySelectorAll('.memory-audio[data-memory-key]').forEach((box) => {
+    const item = verses.find((v) => v.key === box.dataset.memoryKey);
+    box.querySelectorAll('[data-memory-audio]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const action = btn.getAttribute('data-memory-audio');
+        if (action === 'stop') notificationService.stopSpeaking();
+        else {
+          const times = Number(action);
+          notificationService.speakText(audioKey(item, times), speechText(item, times), paint);
+        }
+        paint();
+      });
     });
   });
 }
 
+function memorizedBadge(item, memorizedMap) {
+  const done = !!memorizedMap[item.key];
+  return `
+    <button class="memory-status-badge ${done ? 'memorized' : ''}" data-memorized-key="${esc(item.key)}">
+      ${done ? '✓ Memorizada' : 'Por memorizar'}
+    </button>
+  `;
+}
+
+function extraVerse(item, label, memorizedMap) {
+  return `
+    <div class="memory-extra">
+      <div class="memory-verse-header">
+        <span class="memory-extra-label">${label}</span>
+        ${memorizedBadge(item, memorizedMap)}
+      </div>
+      <p class="memory-extra-quote">“${esc(item.verse)}”</p>
+      <span class="memory-verse-passage">${esc(item.passage)}</span>
+      <div class="audio-controls memory-audio" data-memory-key="${esc(item.key)}">${memoryAudioControls(item)}</div>
+    </div>
+  `;
+}
+
 export function renderMonthlyMemoryVerse(container, { currentDate, onMemorizedToggle }) {
-  const currentMonth = currentDate.getMonth() + 1;
-  const item = getMemoryVerseForMonth(currentMonth);
+  const verses = getMemoryVersesForMonth(currentDate.getMonth() + 1);
+  const item = getMemoryVerseForDate(currentDate);
+  const review = verses.slice(0, item.number - 1);
+  const next = verses[item.number];
 
   const memorizedMap = getMemorizedMap();
-  const isMemorized = !!memorizedMap[currentMonth];
   const isPracticing = container.dataset.practiceMode === 'true';
+  const showNext = container.dataset.showNext === 'true';
+  const rerender = () => renderMonthlyMemoryVerse(container, { currentDate, onMemorizedToggle });
 
   container.innerHTML = `
     <div class="memory-verse-card">
       <div class="memory-verse-header">
-        <span class="memory-tag">Cita del mes · ${esc(item.monthName)}</span>
-        <button id="btn-toggle-memorized" class="memory-status-badge ${isMemorized ? 'memorized' : ''}">
-          ${isMemorized ? '✓ Memorizada' : 'Por memorizar'}
-        </button>
+        <span class="memory-tag">Cita del mes · ${esc(item.monthName)}${verses.length > 1 ? ` · ${item.number} de ${verses.length}` : ''}</span>
+        ${memorizedBadge(item, memorizedMap)}
       </div>
 
       <p class="memory-verse-quote">${isPracticing ? toPracticeText(item.verse) : `“${esc(item.verse)}”`}</p>
 
-      <div class="audio-controls memory-audio">${memoryAudioControls(item)}</div>
+      <div class="audio-controls memory-audio" data-memory-key="${esc(item.key)}">${memoryAudioControls(item)}</div>
 
       <div class="memory-actions">
         <span class="memory-verse-passage">${esc(item.passage)}</span>
@@ -199,21 +266,38 @@ export function renderMonthlyMemoryVerse(container, { currentDate, onMemorizedTo
           ${isPracticing ? 'Ver completo' : 'Modo práctica'}
         </button>
       </div>
+
+      ${review.map((v) => extraVerse(v, 'Repaso', memorizedMap)).join('')}
+
+      ${next ? `
+        <button id="btn-show-next" class="memory-next-btn" aria-expanded="${showNext}">
+          ${showNext ? 'Ocultar el siguiente' : `Ver el siguiente (desde el día ${next.fromDay})`}
+        </button>
+        ${showNext ? extraVerse(next, `Siguiente · desde el día ${next.fromDay}`, memorizedMap) : ''}
+      ` : ''}
     </div>
   `;
 
-  bindMemoryAudio(container, item);
+  bindMemoryAudio(container, verses);
 
-  container.querySelector('#btn-toggle-memorized')?.addEventListener('click', () => {
-    const updated = !isMemorized;
-    memorizedMap[currentMonth] = updated;
-    localStorage.setItem('rap_memorized_months_v1', JSON.stringify(memorizedMap));
-    if (updated && onMemorizedToggle) onMemorizedToggle(true);
-    renderMonthlyMemoryVerse(container, { currentDate, onMemorizedToggle });
+  container.querySelectorAll('[data-memorized-key]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const key = btn.dataset.memorizedKey;
+      const updated = !memorizedMap[key];
+      memorizedMap[key] = updated;
+      localStorage.setItem('rap_memorized_months_v1', JSON.stringify(memorizedMap));
+      if (updated && onMemorizedToggle) onMemorizedToggle(true);
+      rerender();
+    });
   });
 
   container.querySelector('#btn-practice-hide')?.addEventListener('click', () => {
     container.dataset.practiceMode = isPracticing ? 'false' : 'true';
-    renderMonthlyMemoryVerse(container, { currentDate, onMemorizedToggle });
+    rerender();
+  });
+
+  container.querySelector('#btn-show-next')?.addEventListener('click', () => {
+    container.dataset.showNext = showNext ? 'false' : 'true';
+    rerender();
   });
 }

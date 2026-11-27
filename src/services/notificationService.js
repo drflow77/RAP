@@ -110,6 +110,11 @@ function speakableReferences(text) {
   );
 }
 
+// Algunas voces leen la «Y» mayúscula suelta como letra («i griega»).
+function speakableConjunctions(text) {
+  return text.replace(/(?<![\p{L}\d])Y(?![\p{L}\d])/gu, 'y');
+}
+
 // Calidad de una voz del navegador, para elegir la más natural sin que haya
 // que tocar Ajustes. En iPhone las voces «Mejorada»/«Premium» se descargan en
 // Ajustes > Accesibilidad > Contenido leído. Las voces de broma de Apple
@@ -281,7 +286,7 @@ export const notificationService = {
     this.stopSpeaking();
     reading = {
       key,
-      sentences: splitSentences(speakableReferences(text)),
+      sentences: splitSentences(speakableConjunctions(speakableReferences(text))),
       index: 0,
       state: 'playing',
       onEnd

@@ -18,7 +18,8 @@
 // v18: Acerca de con la frase de Rom 8:28 y Compartir RAP con código QR (1.4.0).
 // v19: escuchar capítulos y versículos en la Biblia (1.5.0).
 // v20: escuchar la cita del mes, una vez o tres seguidas (1.6.0).
-const CACHE_NAME = 'rap-app-v20';
+// v21: devocional de diciembre y dos citas por mes (1.7.0).
+const CACHE_NAME = 'rap-app-v21';
 // Caché aparte para las fuentes de Google: no se borra al subir de versión,
 // porque su contenido no cambia y volver a descargarlas es caro.
 const FONT_CACHE = 'rap-fonts-v1';

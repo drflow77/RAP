@@ -621,6 +621,12 @@ button:active {
   color: var(--ink);
 }
 
+.reflection-body,
+.write-text,
+.prayer-text {
+  white-space: pre-line;
+}
+
 .reflection-body {
   text-align: justify;
   text-justify: inter-word;
@@ -821,6 +827,38 @@ button:active {
   letter-spacing: .1em;
   text-transform: uppercase;
   color: var(--acc);
+}
+
+.memory-extra {
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.memory-extra-label {
+  font: 600 0.5938rem/1 var(--font-sans);
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  color: var(--ink3);
+}
+
+.memory-extra-quote {
+  font: 300 0.9375rem/1.55 var(--font-serif);
+  color: var(--ink2);
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.memory-next-btn {
+  min-height: 44px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  border: 1.5px dashed var(--acc);
+  background: transparent;
+  color: var(--acc);
+  font: 700 0.8125rem var(--font-sans);
 }
 
 .link-btn {
