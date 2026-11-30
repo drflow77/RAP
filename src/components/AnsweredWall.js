@@ -76,7 +76,7 @@ export function renderAnsweredWall(container, props) {
       ` : list.map((item) => `
         <div class="testimony-item">
           <div class="testimony-head">
-            <span class="testimony-badge">Respondida</span>
+            <span class="testimony-badge">${icons.check} Respondida</span>
             <span class="testimony-date">${esc(formatDate(item.answeredDate))}</span>
           </div>
           <p class="testimony-title">${esc(item.title)}</p>

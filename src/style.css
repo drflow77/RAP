@@ -1190,13 +1190,28 @@ button:active {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 4px 10px;
+  padding: 5px 11px;
   border-radius: 999px;
-  background: var(--accSoft);
-  color: var(--acc);
-  font: 700 0.625rem var(--font-sans);
+  background: var(--ok);
+  color: var(--accInk);
+  font: 800 0.6875rem var(--font-sans);
   letter-spacing: .1em;
   text-transform: uppercase;
+}
+
+/* Las respondidas se marcan con el verde de "hecho": franja a la izquierda,
+   borde y un velo suave, además de la etiqueta con palomita (no solo color) */
+.testimony-item {
+  border-color: var(--ok);
+  border-left-width: 5px;
+  padding-left: 14px;
+  background: var(--surf);
+  background: color-mix(in srgb, var(--ok) 9%, var(--surf));
+}
+
+.testimony-item .testimony-title {
+  font-weight: 400;
+  font-size: 1.0938rem;
 }
 
 .testimony-date {
@@ -1442,6 +1457,29 @@ button:active {
   border: 1px solid var(--line);
   width: 100%;
   text-align: left;
+}
+
+.devotional-row.is-today {
+  border: 2px solid var(--acc);
+  padding: 14px 15px;
+  background: var(--surf);
+  background: color-mix(in srgb, var(--acc) 12%, var(--surf));
+}
+
+.devotional-row.is-today .devotional-row-month {
+  color: var(--acc);
+}
+
+.today-badge {
+  display: inline-block;
+  margin-bottom: 6px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--acc);
+  color: var(--accInk);
+  font: 800 0.6562rem var(--font-sans);
+  letter-spacing: .12em;
+  text-transform: uppercase;
 }
 
 .devotional-row-date {

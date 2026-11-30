@@ -3,6 +3,15 @@
 // publicación, y mantén igual package.json y el CACHE_NAME de public/sw.js.
 export const CHANGELOG = [
   {
+    version: '1.8.0',
+    date: '2026-11-30',
+    changes: [
+      'Explorar devocionales: el devocional de hoy aparece resaltado con la etiqueta «Hoy» y la lista se abre justo ahí',
+      'Buscar devocionales ahora busca en todo el año, sin importar el mes elegido, y encuentra la palabra aunque se escriba sin acento («corazon» encuentra «corazón»)',
+      'Oraciones respondidas: cada una se marca en verde, con una palomita junto a «Respondida», para distinguirlas mejor'
+    ]
+  },
+  {
     version: '1.7.0',
     date: '2026-11-27',
     changes: [

@@ -10,18 +10,31 @@ export function renderExploreDevotionals(container, { onSelectDevotional }) {
   let allDevotionals = [];
   let monthFilter = new Date().getMonth() + 1; // mes actual por defecto
   let searchQuery = '';
+  let scrolledToToday = false;
+
+  const now = new Date();
+  const todayMonth = now.getMonth() + 1;
+  const todayDay = now.getDate();
+  const isToday = (d) => d.month === todayMonth && d.day === todayDay;
+
+  // Minúsculas y sin acentos, para que "corazon" encuentre "corazón"
+  const normalize = (text) => String(text || '')
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '');
+
+  const isSearching = () => searchQuery.trim() !== '';
 
   function getFiltered() {
-    const q = searchQuery.toLowerCase().trim();
+    const q = normalize(searchQuery).trim();
     return allDevotionals.filter((d) => {
-      const matchMonth = monthFilter === 0 || d.month === monthFilter;
-      const matchQuery = !q || (
-        d.title.toLowerCase().includes(q) ||
-        d.passage.toLowerCase().includes(q) ||
-        d.verse.toLowerCase().includes(q) ||
-        d.theme.toLowerCase().includes(q)
-      );
-      return matchMonth && matchQuery;
+      // Al buscar se recorren los 365 devocionales, no solo el mes elegido.
+      // No se busca en d.theme: es el tema de todo el mes y haría que, por
+      // ejemplo, "luz" devolviera los 31 días de octubre.
+      if (q) {
+        return [d.title, d.passage, d.verse].some((field) => normalize(field).includes(q));
+      }
+      return monthFilter === 0 || d.month === monthFilter;
     });
   }
 
@@ -46,9 +59,9 @@ export function renderExploreDevotionals(container, { onSelectDevotional }) {
         </div>
 
         <div class="month-pills">
-          <button class="month-pill ${monthFilter === 0 ? 'active' : ''}" data-month="0">Todos</button>
+          <button class="month-pill ${monthFilter === 0 || isSearching() ? 'active' : ''}" data-month="0">Todos</button>
           ${MONTHS_SHORT.map((m, i) => `
-            <button class="month-pill ${monthFilter === i + 1 ? 'active' : ''}" data-month="${i + 1}">${m}</button>
+            <button class="month-pill ${monthFilter === i + 1 && !isSearching() ? 'active' : ''}" data-month="${i + 1}">${m}</button>
           `).join('')}
         </div>
 
@@ -58,12 +71,13 @@ export function renderExploreDevotionals(container, { onSelectDevotional }) {
             <p>Prueba con otro tema, libro o versículo.</p>
           </div>
         ` : list.slice(0, PAGE_SIZE).map((d) => `
-          <button class="devotional-row" data-dev-id="${d.id}">
+          <button class="devotional-row${isToday(d) ? ' is-today' : ''}" data-dev-id="${d.id}"${isToday(d) ? ' aria-current="date"' : ''}>
             <div class="devotional-row-date">
               <div class="devotional-row-day">${d.day}</div>
               <div class="devotional-row-month">${MONTHS_SHORT[d.month - 1]}</div>
             </div>
             <div style="flex: 1; min-width: 0;">
+              ${isToday(d) ? '<span class="today-badge">Hoy</span>' : ''}
               <div class="devotional-row-title">${esc(d.title)}</div>
               <div class="devotional-row-passage">${esc(d.passage)}${d.pending ? ' · <span class="row-pending">en espera</span>' : ''}</div>
             </div>
@@ -89,9 +103,18 @@ export function renderExploreDevotionals(container, { onSelectDevotional }) {
 
     container.querySelector('.month-pill.active')?.scrollIntoView({ block: 'nearest', inline: 'center' });
 
+    // Al abrir la sección, llevar la vista al devocional de hoy (solo la
+    // primera vez, para no mover la pantalla mientras se escribe o filtra)
+    const todayRow = container.querySelector('.devotional-row.is-today');
+    if (!scrolledToToday && todayRow) {
+      scrolledToToday = true;
+      todayRow.scrollIntoView({ block: 'center' });
+    }
+
     container.querySelectorAll('.month-pill').forEach((pill) => {
       pill.addEventListener('click', () => {
         monthFilter = parseInt(pill.getAttribute('data-month'));
+        searchQuery = ''; // elegir un mes vuelve a la vista por mes
         render();
       });
     });
