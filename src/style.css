@@ -3505,3 +3505,27 @@ select.bible-version-chip {
   #xmas-snow { animation: none; opacity: .35; }
   [data-theme="navidad"] .app-header::before { animation: none; }
 }
+
+/* Compañero navideño junto a «Escuchar devocional» (muñeco o reno) */
+.xmas-buddy {
+  display: none;
+}
+
+[data-theme="navidad"] .xmas-buddy {
+  display: block;
+  flex: none;
+  margin-left: auto;
+  align-self: center;
+  line-height: 0;
+  filter: drop-shadow(0 3px 6px rgba(0, 0, 0, .35));
+  animation: xmas-bob 3.2s ease-in-out infinite;
+}
+
+@keyframes xmas-bob {
+  0%, 100% { transform: translateY(0) rotate(-2deg); }
+  50% { transform: translateY(-3px) rotate(2deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-theme="navidad"] .xmas-buddy { animation: none; }
+}

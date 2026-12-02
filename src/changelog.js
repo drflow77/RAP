@@ -8,7 +8,8 @@ export const CHANGELOG = [
     changes: [
       'Nuevo tema «Navidad»: pino, rojo y dorado, con luces en el encabezado y nieve suave de fondo (se apaga con «reducir movimiento»)',
       'Del 1 de diciembre al 6 de enero la app estrena el tema Navidad una sola vez; si eliges otro tema en Ajustes, se respeta',
-      'Confeti navideño al marcar «ya oré»'
+      'Confeti navideño al marcar «ya oré»',
+      'Un muñeco de nieve o un reno acompaña el botón «Escuchar devocional»'
     ]
   },
   {
