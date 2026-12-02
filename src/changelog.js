@@ -3,6 +3,13 @@
 // publicación, y mantén igual package.json y el CACHE_NAME de public/sw.js.
 export const CHANGELOG = [
   {
+    version: '1.9.1',
+    date: '2026-12-02',
+    changes: [
+      'El muñeco de nieve y el reno ya no se bajan de renglón ni desaparecen: van junto a «Escuchar devocional» cuando caben y, si no (teléfono angosto o letra Grande, Muy grande o Enorme), en la esquina del título'
+    ]
+  },
+  {
     version: '1.9.0',
     date: '2026-12-01',
     changes: [

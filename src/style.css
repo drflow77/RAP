@@ -3506,22 +3506,85 @@ select.bible-version-chip {
   [data-theme="navidad"] .app-header::before { animation: none; }
 }
 
-/* Compañero navideño junto a «Escuchar devocional» (muñeco o reno) */
-.xmas-buddy {
+/* Compañero navideño (muñeco o reno). Va en dos lugares y se ve solo uno:
+   - Junto a «Escuchar devocional» cuando el botón y el adorno caben en el
+     mismo renglón.
+   - En la esquina del encabezado cuando no caben (teléfono angosto, letra
+     Grande/Muy grande/Enorme o el texto agrandado por Android). Así nunca
+     se baja de renglón, no se encima con el versículo y no desaparece. */
+.xmas-buddy,
+[data-theme="navidad"] .xmas-buddy--row {
   display: none;
 }
 
+/* Sin tema Navidad el contenedor de botones no cambia nada */
+.audio-buttons {
+  display: contents;
+}
+
+[data-theme="navidad"] .devotional-head {
+  container-type: inline-size;
+}
+
 [data-theme="navidad"] .xmas-buddy {
-  display: block;
-  flex: none;
-  margin-left: auto;
-  align-self: center;
   line-height: 0;
-  /* Más grande donde hay lugar (iPad, escritorio); sobresale un poco del
-     renglón del botón en vez de hacerlo más alto */
-  margin-block: -18px;
   filter: drop-shadow(0 3px 6px rgba(0, 0, 0, .35));
   animation: xmas-bob 3.2s ease-in-out infinite;
+}
+
+[data-theme="navidad"] .xmas-buddy svg {
+  height: auto;
+}
+
+/* En la esquina: el tema y el título le dan la vuelta */
+[data-theme="navidad"] .xmas-buddy--corner {
+  display: block;
+  float: right;
+  margin: -12px -8px 4px 10px;
+}
+
+[data-theme="navidad"] .xmas-buddy--corner svg {
+  width: 60px;
+}
+
+[data-theme="navidad"] .devotional-head .audio-controls {
+  clear: both;
+}
+
+/* Cabe junto al botón: ancho del botón (≈77px fijos + 10em de texto) +
+   espacio + adorno de al menos 64px. En em para que siga al tamaño de letra
+   elegido (y al que agrega Android). */
+@container (min-width: calc(160px + 10em)) {
+  [data-theme="navidad"] .xmas-buddy--corner {
+    display: none;
+  }
+
+  [data-theme="navidad"] .devotional-head .audio-controls {
+    flex-wrap: nowrap;
+    align-items: center;
+  }
+
+  /* Pausar + Detener se acomodan entre ellos; el adorno no se mueve */
+  [data-theme="navidad"] .devotional-head .audio-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  [data-theme="navidad"] .xmas-buddy--row {
+    display: block;
+    flex: none;
+    /* Sobresale un poco del renglón del botón en vez de hacerlo más alto */
+    margin-block: -18px;
+  }
+
+  /* Crece con el lugar que sobra junto al botón (más grande en iPad y
+     escritorio), sin pasar de 100px */
+  [data-theme="navidad"] .xmas-buddy--row svg {
+    width: clamp(64px, 100cqi - 10em - 95px, 100px);
+  }
 }
 
 @keyframes xmas-bob {
@@ -3531,17 +3594,4 @@ select.bible-version-chip {
 
 @media (prefers-reduced-motion: reduce) {
   [data-theme="navidad"] .xmas-buddy { animation: none; }
-}
-
-[data-theme="navidad"] .xmas-buddy svg {
-  width: clamp(58px, 14vw, 104px);
-  height: auto;
-}
-
-/* Con letra grande en un teléfono el botón ocupa todo el renglón y el adorno
-   ya no cabe a su lado: se quita para no encimarse con el versículo. */
-@media (max-width: 600px) {
-  html:not([data-text-scale="1"]) .xmas-buddy {
-    display: none !important;
-  }
 }

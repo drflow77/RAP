@@ -5,6 +5,9 @@ import { esc } from './escape.js';
 
 // Compañeros navideños junto al botón de escuchar (solo se ven con el tema
 // Navidad). Un muñeco de nieve los días nones y un reno los pares (según el día que se está viendo).
+// Va dos veces en el HTML: junto al botón cuando cabe a su lado y, si no
+// (teléfono angosto o letra grande), en la esquina del encabezado. El CSS
+// muestra solo uno de los dos.
 const SNOWMAN = `
 <svg viewBox="0 0 64 72" width="56" height="63" focusable="false">
   <path d="M10 32 L-1 26 M54 32 L65 26" stroke="#8B5E3C" stroke-width="2.5" stroke-linecap="round" fill="none"/>
@@ -55,20 +58,25 @@ export function renderDevotionalCard(container, devotional, { onOpenPassage, dat
   };
   const audioState = notificationService.playbackState(devotional);
 
+  const buddy = date.getDate() % 2 ? SNOWMAN : REINDEER;
+
   container.innerHTML = `
     <div class="devotional-card">
       <div class="devotional-head">
+        <span class="xmas-buddy xmas-buddy--corner" aria-hidden="true">${buddy}</span>
         <div class="devotional-theme">${esc(devotional.theme)}</div>
         <h2 class="devotional-title">${esc(devotional.title)}</h2>
         <div class="audio-controls">
-          <button id="btn-audio-listen" class="audio-btn ${audioState === 'playing' ? 'active' : ''}">
-            <span class="audio-icon">${AUDIO[audioState].icon}</span>
-            <span id="audio-text">${AUDIO[audioState].label}</span>
-          </button>
-          <button id="btn-audio-stop" class="audio-stop" ${audioState === 'idle' ? 'hidden' : ''} title="Detener y volver al inicio">
-            ${icons.stop}<span>Detener</span>
-          </button>
-          <span class="xmas-buddy" aria-hidden="true">${date.getDate() % 2 ? SNOWMAN : REINDEER}</span>
+          <div class="audio-buttons">
+            <button id="btn-audio-listen" class="audio-btn ${audioState === 'playing' ? 'active' : ''}">
+              <span class="audio-icon">${AUDIO[audioState].icon}</span>
+              <span id="audio-text">${AUDIO[audioState].label}</span>
+            </button>
+            <button id="btn-audio-stop" class="audio-stop" ${audioState === 'idle' ? 'hidden' : ''} title="Detener y volver al inicio">
+              ${icons.stop}<span>Detener</span>
+            </button>
+          </div>
+          <span class="xmas-buddy xmas-buddy--row" aria-hidden="true">${buddy}</span>
         </div>
         ${devotional.pending ? '<span class="pending-tag">Devocional en espera</span>' : ''}
       </div>
