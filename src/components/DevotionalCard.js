@@ -4,7 +4,7 @@ import { icons } from './icons.js';
 import { esc } from './escape.js';
 
 // Compañeros navideños junto al botón de escuchar (solo se ven con el tema
-// Navidad). Un muñeco de nieve los días nones y un reno los pares.
+// Navidad). Un muñeco de nieve los días nones y un reno los pares (según el día que se está viendo).
 const SNOWMAN = `
 <svg viewBox="0 0 64 72" width="56" height="63" focusable="false">
   <path d="M10 32 L-1 26 M54 32 L65 26" stroke="#8B5E3C" stroke-width="2.5" stroke-linecap="round" fill="none"/>
@@ -21,7 +21,7 @@ const SNOWMAN = `
 </svg>`;
 
 const REINDEER = `
-<svg viewBox="0 0 72 72" width="63" height="63" focusable="false">
+<svg viewBox="0 0 72 72" width="54" height="54" focusable="false">
   <g stroke="#C9A06B" stroke-width="3" stroke-linecap="round" fill="none">
     <path d="M24 22 L18 8 M18 8 L11 11 M20 14 L12 18"/>
     <path d="M48 22 L54 8 M54 8 L61 11 M52 14 L60 18"/>
@@ -37,7 +37,7 @@ const REINDEER = `
   <path d="M33 56 Q36 58.5 39 56" stroke="#23302A" stroke-width="1.6" fill="none" stroke-linecap="round"/>
 </svg>`;
 
-export function renderDevotionalCard(container, devotional, { onOpenPassage } = {}) {
+export function renderDevotionalCard(container, devotional, { onOpenPassage, date = new Date() } = {}) {
   if (!devotional) {
     container.innerHTML = `
       <div class="rap-card text-center">
@@ -68,7 +68,7 @@ export function renderDevotionalCard(container, devotional, { onOpenPassage } = 
           <button id="btn-audio-stop" class="audio-stop" ${audioState === 'idle' ? 'hidden' : ''} title="Detener y volver al inicio">
             ${icons.stop}<span>Detener</span>
           </button>
-          <span class="xmas-buddy" aria-hidden="true">${new Date().getDate() % 2 ? SNOWMAN : REINDEER}</span>
+          <span class="xmas-buddy" aria-hidden="true">${date.getDate() % 2 ? SNOWMAN : REINDEER}</span>
         </div>
         ${devotional.pending ? '<span class="pending-tag">Devocional en espera</span>' : ''}
       </div>

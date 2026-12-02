@@ -368,6 +368,7 @@ async function renderApp() {
 
       const devContainer = document.createElement('div');
       renderDevotionalCard(devContainer, appState.currentDevotional, {
+        date: appState.currentDate,
         onOpenPassage: (passage) => {
           appState.bibleTarget = passage;
           appState.currentTab = 'bible';
