@@ -3537,3 +3537,11 @@ select.bible-version-chip {
   width: clamp(58px, 14vw, 104px);
   height: auto;
 }
+
+/* Con letra grande en un teléfono el botón ocupa todo el renglón y el adorno
+   ya no cabe a su lado: se quita para no encimarse con el versículo. */
+@media (max-width: 600px) {
+  html:not([data-text-scale="1"]) .xmas-buddy {
+    display: none !important;
+  }
+}

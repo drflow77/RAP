@@ -47,6 +47,8 @@ export function normalizeTextScale(scale) {
 export function applyTextScale(scale) {
   const value = normalizeTextScale(scale);
   document.documentElement.style.setProperty('--text-scale', String(value));
+  // Para estilos que dependen del tamaño de texto (p. ej. adornos navideños)
+  document.documentElement.setAttribute('data-text-scale', String(value));
   return value;
 }
 
