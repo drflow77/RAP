@@ -1,4 +1,4 @@
-// Los 6 temas de color de la app. La clave se persiste en settings.theme.
+// Los 7 temas de color de la app. La clave se persiste en settings.theme.
 
 export const THEMES = [
   { key: 'bosque',  label: 'Bosque',  swatch: '#7FC8A0' },
@@ -6,7 +6,8 @@ export const THEMES = [
   { key: 'lavanda', label: 'Lavanda', swatch: '#584BA8' },
   { key: 'rosa',    label: 'Rosa',    swatch: '#C4557E' },
   { key: 'azul',    label: 'Azul',    swatch: '#63B3ED' },
-  { key: 'negro',   label: 'Negro',   swatch: '#111111' }
+  { key: 'negro',   label: 'Negro',   swatch: '#111111' },
+  { key: 'navidad', label: 'Navidad', swatch: '#C8323C' }
 ];
 
 export const THEME_BG = {
@@ -15,7 +16,8 @@ export const THEME_BG = {
   marfil: '#F5F2EA',
   lavanda: '#F2F0F8',
   rosa: '#FDF2F5',
-  negro: '#000000'
+  negro: '#000000',
+  navidad: '#0B1A13'
 };
 
 export const CONFETTI_PALETTES = {
@@ -24,7 +26,8 @@ export const CONFETTI_PALETTES = {
   rosa: ['#C4557E', '#F0A8C4', '#FDF2F5', '#7E3355'],
   marfil: ['#2E5D4B', '#7FB79F', '#C9A34E', '#141A16'],
   lavanda: ['#584BA8', '#A79BE8', '#3F8C74', '#1B1630'],
-  negro: ['#F2F2F2', '#BDBDBD', '#7FC8A0', '#6E6E6E']
+  negro: ['#F2F2F2', '#BDBDBD', '#7FC8A0', '#6E6E6E'],
+  navidad: ['#E5484D', '#2E8B57', '#E9C46A', '#F6F1E7', '#FFFFFF']
 };
 
 // Escalas de tamaño de texto. Multiplican la base de 16px de <html>, y como
@@ -60,5 +63,32 @@ export function applyTheme(theme) {
   document.documentElement.setAttribute('data-theme', key);
   const meta = document.querySelector('meta[name="theme-color"]');
   if (meta) meta.setAttribute('content', THEME_BG[key]);
+  syncSnow(key);
   return key;
+}
+
+// Temporada navideña: del 1 de diciembre al 6 de enero (Reyes).
+export function isChristmasSeason(date = new Date()) {
+  const m = date.getMonth();
+  return m === 11 || (m === 0 && date.getDate() <= 6);
+}
+
+// Año de la temporada en curso (enero cuenta para la que empezó en diciembre).
+export function christmasSeasonYear(date = new Date()) {
+  return date.getMonth() === 0 ? date.getFullYear() - 1 : date.getFullYear();
+}
+
+// Copos de nieve: solo con el tema Navidad. Una capa fija que no bloquea toques.
+export function syncSnow(theme) {
+  const existing = document.getElementById('xmas-snow');
+  if (theme === 'navidad') {
+    if (!existing) {
+      const el = document.createElement('div');
+      el.id = 'xmas-snow';
+      el.setAttribute('aria-hidden', 'true');
+      document.body.appendChild(el);
+    }
+  } else if (existing) {
+    existing.remove();
+  }
 }

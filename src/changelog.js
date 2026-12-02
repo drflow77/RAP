@@ -3,6 +3,15 @@
 // publicación, y mantén igual package.json y el CACHE_NAME de public/sw.js.
 export const CHANGELOG = [
   {
+    version: '1.9.0',
+    date: '2026-12-01',
+    changes: [
+      'Nuevo tema «Navidad»: pino, rojo y dorado, con luces en el encabezado y nieve suave de fondo (se apaga con «reducir movimiento»)',
+      'Del 1 de diciembre al 6 de enero la app estrena el tema Navidad una sola vez; si eliges otro tema en Ajustes, se respeta',
+      'Confeti navideño al marcar «ya oré»'
+    ]
+  },
+  {
     version: '1.8.0',
     date: '2026-11-30',
     changes: [

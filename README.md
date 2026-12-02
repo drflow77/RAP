@@ -16,7 +16,7 @@ Inspirada en la metodología de oración de Ensancha Guatemala.
 - **12 versículos para memorizar** (uno por mes) con modo práctica.
 - **Racha de constancia** con anillo de progreso y calendario mensual.
 - **Muro de testimonios** para registrar oraciones respondidas.
-- **5 temas de color**: Bosque, Marfil, Lavanda, Rosa y Azul.
+- **7 temas de color**: Bosque, Marfil, Lavanda, Rosa, Azul, Negro y Navidad (luces y nieve; se estrena solo del 1 de dic. al 6 de ene.).
 - **Funciona sin conexión** e instalable como app en el teléfono.
 
 Todos los datos (oraciones, testimonios, racha, ajustes) se guardan **solo en el dispositivo**,

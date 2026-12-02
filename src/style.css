@@ -1,7 +1,7 @@
 /* ==========================================================================
    RAP · Diario de Oración — Design System (rediseño 2026)
    "Nunca estás demasiado ocupado para no orar"
-   6 temas: bosque (default) · azul · marfil · lavanda · rosa · negro
+   7 temas: bosque (default) · azul · marfil · lavanda · rosa · negro · navidad
    ========================================================================== */
 
 /* --------------------------------------------------------------------------
@@ -135,6 +135,30 @@
   --accSoft: rgba(255, 255, 255, .09);
   --ok: #7FC8A0;
   --halo: none;
+  --play: #4CC38A;
+  --playInk: #04140C;
+  --playSoft: rgba(76, 195, 138, .14);
+  --stop: #FF6B6B;
+  --stopSoft: rgba(255, 107, 107, .12);
+}
+
+[data-theme="navidad"] {
+  /* Pino profundo, rojo bayas y dorado de luces: la temporada navideña */
+  --bg: #0B1A13;
+  --bg2: #11261B;
+  --surf: #232826;
+  --surf2: #2E3331;
+  --line: rgba(255, 255, 255, .16);
+  --ink: #F6F1E7;
+  --ink2: #B7C6BA;
+  --ink3: #82978A;
+  --acc: #F0646A;
+  --accInk: #1C0709;
+  --accSoft: rgba(240, 100, 106, .14);
+  --ok: #7FC8A0;
+  --gold: #E9C46A;
+  --halo: radial-gradient(120% 80% at 50% -10%, rgba(233, 196, 106, .14), transparent 60%),
+          radial-gradient(90% 60% at 100% 0%, rgba(240, 100, 106, .10), transparent 60%);
   --play: #4CC38A;
   --playInk: #04140C;
   --playSoft: rgba(76, 195, 138, .14);
@@ -3398,3 +3422,86 @@ select.bible-version-chip {
 .welcome-logo-img { width: 156px; height: 156px; border-radius: 22%; }
 @media (min-width: 900px) { .welcome-logo-img { width: 210px; height: 210px; } }
 @media (min-width: 1280px) { .welcome-logo-img { width: 240px; height: 240px; } }
+
+/* --------------------------------------------------------------------------
+   Navidad: luces en el encabezado, nieve y detalles dorados.
+   Todo es decorativo (aria-hidden, sin capturar toques) y se apaga solo con
+   «reducir movimiento».
+   -------------------------------------------------------------------------- */
+[data-theme="navidad"] .app-header {
+  /* Hueco para la guirnalda de luces */
+  padding-top: calc(20px + var(--safe-top));
+}
+
+[data-theme="navidad"] .app-header::before {
+  /* Cable de la guirnalda */
+  content: '';
+  position: absolute;
+  top: calc(5px + var(--safe-top));
+  left: 0;
+  right: 0;
+  height: 10px;
+  pointer-events: none;
+  background:
+    radial-gradient(circle 4px at 6px 6px, #F0646A 0 3px, transparent 4px) 0 0 / 48px 10px repeat-x,
+    radial-gradient(circle 4px at 18px 6px, #E9C46A 0 3px, transparent 4px) 0 0 / 48px 10px repeat-x,
+    radial-gradient(circle 4px at 30px 6px, #5BC48B 0 3px, transparent 4px) 0 0 / 48px 10px repeat-x,
+    radial-gradient(circle 4px at 42px 6px, #6FB7F0 0 3px, transparent 4px) 0 0 / 48px 10px repeat-x;
+  filter: drop-shadow(0 0 4px rgba(233, 196, 106, .55));
+  animation: xmas-twinkle 2.4s ease-in-out infinite alternate;
+}
+
+[data-theme="navidad"] .app-header::after {
+  content: '';
+  position: absolute;
+  top: calc(10px + var(--safe-top));
+  left: 0;
+  right: 0;
+  height: 1px;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgba(233, 196, 106, .45), transparent);
+}
+
+[data-theme="navidad"] .brand-logo {
+  background: linear-gradient(145deg, #F0646A, #C8323C);
+  color: #FFF8EC;
+  box-shadow: 0 0 0 2px var(--gold), 0 4px 14px rgba(200, 50, 60, .35);
+}
+
+[data-theme="navidad"] .brand-title {
+  color: var(--gold);
+}
+
+#xmas-snow {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  overflow: hidden;
+  opacity: .8;
+  background-image:
+    radial-gradient(circle 2px at 20px 30px, #fff 0 1.5px, transparent 2px),
+    radial-gradient(circle 2.5px at 90px 120px, rgba(255, 255, 255, .9) 0 2px, transparent 2.5px),
+    radial-gradient(circle 1.5px at 160px 70px, rgba(255, 255, 255, .8) 0 1px, transparent 1.5px),
+    radial-gradient(circle 2px at 230px 190px, #fff 0 1.5px, transparent 2px),
+    radial-gradient(circle 3px at 300px 100px, rgba(255, 255, 255, .85) 0 2.2px, transparent 3px);
+  background-size: 320px 240px, 380px 280px, 260px 200px, 340px 260px, 420px 300px;
+  animation: xmas-snow 22s linear infinite;
+}
+
+@keyframes xmas-snow {
+  from { background-position: 0 0, 0 0, 0 0, 0 0, 0 0; }
+  to {
+    background-position: 40px 240px, -60px 280px, 30px 200px, -50px 260px, 70px 300px;
+  }
+}
+
+@keyframes xmas-twinkle {
+  from { opacity: .65; }
+  to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #xmas-snow { animation: none; opacity: .35; }
+  [data-theme="navidad"] .app-header::before { animation: none; }
+}

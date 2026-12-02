@@ -1,7 +1,7 @@
 // RAP PWA Main Entrypoint & Orchestration
 import confetti from 'canvas-confetti';
 import { storage } from './state/storage.js';
-import { applyTheme, normalizeTheme, applyTextScale, CONFETTI_PALETTES } from './state/themes.js';
+import { applyTheme, normalizeTheme, applyTextScale, isChristmasSeason, christmasSeasonYear, CONFETTI_PALETTES } from './state/themes.js';
 import { devotionalService } from './services/devotionalService.js';
 import { notificationService } from './services/notificationService.js';
 import { readingPlanService } from './services/readingPlanService.js';
@@ -53,6 +53,15 @@ const appState = {
 
 // Tema inicial (migra los valores antiguos 'dark' / 'light')
 appState.settings.theme = normalizeTheme(appState.settings.theme);
+
+// Temporada navideña: una sola vez por temporada se estrena el tema Navidad.
+// Si después eliges otro tema, se respeta tu elección.
+const xmasYear = christmasSeasonYear();
+if (isChristmasSeason() && appState.settings.xmasSeason !== xmasYear) {
+  appState.settings.theme = 'navidad';
+  appState.settings.xmasSeason = xmasYear;
+  storage.saveSettings({ theme: 'navidad', xmasSeason: xmasYear });
+}
 applyTheme(appState.settings.theme);
 
 // Tamaño de texto elegido por el usuario

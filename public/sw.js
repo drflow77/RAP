@@ -20,7 +20,8 @@
 // v20: escuchar la cita del mes, una vez o tres seguidas (1.6.0).
 // v21: devocional de diciembre y dos citas por mes (1.7.0).
 // v22: devocional de hoy resaltado en Explorar, búsqueda en todo el año y respondidas en verde (1.8.0).
-const CACHE_NAME = 'rap-app-v22';
+// v23: tema Navidad con luces y nieve (1.9.0).
+const CACHE_NAME = 'rap-app-v23';
 // Caché aparte para las fuentes de Google: no se borra al subir de versión,
 // porque su contenido no cambia y volver a descargarlas es caro.
 const FONT_CACHE = 'rap-fonts-v1';

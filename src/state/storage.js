@@ -19,11 +19,12 @@ const DEFAULT_BIBLE = {
 };
 
 const DEFAULT_SETTINGS = {
-  theme: 'bosque', // 'bosque' | 'azul' | 'marfil' | 'lavanda' | 'rosa'
+  theme: 'bosque', // 'bosque' | 'azul' | 'marfil' | 'lavanda' | 'rosa' | 'negro' | 'navidad'
   reminderEnabled: false,
   reminderTime: '07:00',
   userName: '',
   audioVoiceRate: 1.0,
+  xmasSeason: 0, // año de la temporada navideña ya estrenada
   textScale: 1 // 1 = normal · 1.15 = grande · 1.3 = muy grande
 };
 
