@@ -3545,3 +3545,37 @@ select.bible-version-chip {
     display: none !important;
   }
 }
+
+/* App de Android: el adorno no va en la fila de botones. En la WebView el
+   texto sale más ancho (sigue el tamaño de letra del teléfono) y el reno
+   bajaba al renglón siguiente; con letra grande la regla de arriba lo
+   ocultaba. Aquí va fijo a la derecha, sobre el margen de la tarjeta, y los
+   botones se acomodan en el espacio libre: si no cabe, el texto del botón
+   se parte en dos renglones y el adorno sigue a su lado. La web no cambia. */
+html[data-native][data-theme="navidad"] .audio-controls {
+  --buddy-w: clamp(46px, 13vw, 104px);
+  --buddy-out: 16px;
+  position: relative;
+  padding-right: calc(var(--buddy-w) - var(--buddy-out) + 4px);
+  min-height: calc(var(--buddy-w) * 1.125 - 36px);
+}
+
+html[data-native][data-theme="navidad"] .audio-controls .audio-btn {
+  text-align: left;
+  line-height: 1.2;
+}
+
+html[data-native][data-theme="navidad"] .xmas-buddy {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: calc(-1 * var(--buddy-out));
+  display: flex !important;
+  align-items: center;
+  margin: 0;
+  pointer-events: none;
+}
+
+html[data-native][data-theme="navidad"] .xmas-buddy svg {
+  width: var(--buddy-w);
+}

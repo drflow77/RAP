@@ -3,6 +3,13 @@
 // publicación, y mantén igual package.json y el CACHE_NAME de public/sw.js.
 export const CHANGELOG = [
   {
+    version: '1.9.1',
+    date: '2026-12-02',
+    changes: [
+      'Android: el muñeco de nieve o el reno se queda junto a «Escuchar devocional» en cualquier tamaño de letra; con letra grande el texto del botón usa dos renglones'
+    ]
+  },
+  {
     version: '1.9.0',
     date: '2026-12-01',
     changes: [
