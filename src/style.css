@@ -3517,6 +3517,9 @@ select.bible-version-chip {
   margin-left: auto;
   align-self: center;
   line-height: 0;
+  /* Más grande donde hay lugar (iPad, escritorio); sobresale un poco del
+     renglón del botón en vez de hacerlo más alto */
+  margin-block: -18px;
   filter: drop-shadow(0 3px 6px rgba(0, 0, 0, .35));
   animation: xmas-bob 3.2s ease-in-out infinite;
 }
@@ -3528,4 +3531,9 @@ select.bible-version-chip {
 
 @media (prefers-reduced-motion: reduce) {
   [data-theme="navidad"] .xmas-buddy { animation: none; }
+}
+
+[data-theme="navidad"] .xmas-buddy svg {
+  width: clamp(58px, 14vw, 104px);
+  height: auto;
 }
