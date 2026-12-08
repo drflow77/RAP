@@ -3,6 +3,35 @@ import { MONTHLY_MEMORY_VERSES, getMemorizedMap, getMemoryVerseForDate, countMem
 import { esc } from './escape.js';
 import { isNative } from '../platform.js';
 
+// El ícono de RAP (public/brand/logo-rap.svg) dibujado aquí mismo para poder
+// animarlo con CSS al abrir la app nativa: el aro se traza y la llama se
+// enciende y parpadea suave (.welcome-logo-svg en style.css). Sin animación
+// se ve idéntico al ícono.
+const RAP_LOGO_SVG = `
+  <svg class="welcome-logo-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="RAP">
+    <defs>
+      <radialGradient id="wl-fondo" cx="50%" cy="40%" r="75%">
+        <stop offset="0" stop-color="#16345E"/><stop offset="1" stop-color="#050F22"/>
+      </radialGradient>
+      <linearGradient id="wl-aro" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#5EE3F5"/><stop offset="1" stop-color="#1E9FE0"/>
+      </linearGradient>
+      <linearGradient id="wl-fuego" x1="0" y1="1" x2="0" y2="0">
+        <stop offset="0" stop-color="#FFD35C"/><stop offset="0.45" stop-color="#FF9A1F"/><stop offset="1" stop-color="#F0531C"/>
+      </linearGradient>
+      <radialGradient id="wl-brillo" cx="50%" cy="58%" r="30%">
+        <stop offset="0" stop-color="#FF9A1F" stop-opacity="0.35"/><stop offset="1" stop-color="#FF9A1F" stop-opacity="0"/>
+      </radialGradient>
+    </defs>
+    <rect width="512" height="512" fill="url(#wl-fondo)"/>
+    <circle class="logo-glow" cx="256" cy="270" r="150" fill="url(#wl-brillo)"/>
+    <path class="logo-ring" pathLength="1" d="M256 78.8 A177.2 177.2 0 1 1 130.7 130.7"
+          fill="none" stroke="url(#wl-aro)" stroke-width="32" stroke-linecap="round"/>
+    <g transform="translate(256 265.8) scale(21.66) translate(-5.5 -6)">
+      <path class="logo-flame" d="M5.5 1C6 3.5 9 4 9 7.2A3.6 3.6 0 0 1 5.5 11 3.6 3.6 0 0 1 2 7.2C2 5 3.4 4.4 3.9 3.2c.3 1.2 1.3 1.4 1.6 2.4.5-1.2 0-3.1 0-4.6Z" fill="url(#wl-fuego)"/>
+    </g>
+  </svg>`;
+
 export function renderWelcomeMemoryModal(container, { currentDate, onClose }) {
   const currentMonth = currentDate.getMonth() + 1;
   const item = getMemoryVerseForDate(currentDate);
@@ -24,7 +53,7 @@ export function renderWelcomeMemoryModal(container, { currentDate, onClose }) {
       <div class="welcome-inner">
         <div class="welcome-brand">
           ${isNative
-            ? `<img class="welcome-logo-img" src="${import.meta.env.BASE_URL}brand/logo-rap.svg" alt="RAP">`
+            ? RAP_LOGO_SVG
             : `<div class="welcome-logo" role="img" aria-label="Fundación Amigos Axapusco"
                style="-webkit-mask-image:url('${logoUrl}');mask-image:url('${logoUrl}')"></div>`}
         </div>

@@ -9,7 +9,7 @@ function greetingForHour(hour) {
   return 'Buenas noches';
 }
 
-export function renderHeader(container, { streakInfo, userName, onOpenStreak }) {
+export function renderHeader(container, { streakInfo, userName, pulse = false, onOpenStreak }) {
   const greeting = greetingForHour(new Date().getHours());
   const name = (userName || '').trim();
 
@@ -24,7 +24,7 @@ export function renderHeader(container, { streakInfo, userName, onOpenStreak }) 
         </div>
 
         <div class="header-actions">
-          <button id="btn-streak" class="streak-pill" title="Ver tu racha">
+          <button id="btn-streak" class="streak-pill${pulse ? ' streak-up' : ''}" title="Ver tu racha">
             ${icons.flame}
             <span>${esc(streakInfo.currentStreak)}</span>
           </button>

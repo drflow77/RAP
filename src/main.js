@@ -122,6 +122,11 @@ function setTheme(themeKey) {
 // render, por eso el latido pendiente se guarda aquí.
 let bibleHeartbeat = true;
 
+// La llama de la racha da un pulso cuando el contador sube (al marcar «ya
+// oré»). El encabezado se vuelve a crear en cada render, por eso el pulso
+// pendiente también se guarda aquí.
+let streakPulse = false;
+
 function renderBottomNav() {
   const appIcon = `<img class="nav-center-img" src="${import.meta.env.BASE_URL}icons/nav-biblia.svg" alt="" aria-hidden="true">`;
   const tabs = [
@@ -329,11 +334,13 @@ async function renderApp() {
   renderHeader(headerContainer, {
     streakInfo: appState.streakInfo,
     userName: appState.settings.userName,
+    pulse: streakPulse,
     onOpenStreak: () => {
       appState.currentTab = 'streak';
       renderApp();
     }
   });
+  streakPulse = false;
   appCol.appendChild(headerContainer);
 
   // 2. Vista principal
@@ -417,7 +424,9 @@ async function renderApp() {
           appState.dailyEntry.completedAt = isNowCompleted ? new Date().toISOString() : null;
 
           storage.saveDailyEntry(getDateString(appState.currentDate), appState.dailyEntry);
+          const streakBefore = Number(appState.streakInfo?.currentStreak) || 0;
           appState.streakInfo = storage.updateStreak();
+          if ((Number(appState.streakInfo?.currentStreak) || 0) > streakBefore) streakPulse = true;
 
           if (isNowCompleted) fireCelebration();
           renderApp();

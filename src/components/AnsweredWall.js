@@ -15,6 +15,13 @@ function today() {
   return new Date().toISOString().split('T')[0];
 }
 
+// El id de cada registro es la hora en que se guardó (storage.addAnsweredPrayer).
+// Si fue hace un instante, la tarjeta entra animada: la palomita se dibuja.
+function isJustAdded(item) {
+  const age = Date.now() - Number(item.id);
+  return age >= 0 && age < 3000;
+}
+
 export function renderAnsweredWall(container, props) {
   // Más recientes primero por fecha de respuesta, que ahora puede ser retroactiva
   const list = storage.getAnsweredPrayers()
@@ -74,7 +81,7 @@ export function renderAnsweredWall(container, props) {
           <p>Cuando Dios responda una petición, guárdala aquí para recordar su fidelidad.</p>
         </div>
       ` : list.map((item) => `
-        <div class="testimony-item">
+        <div class="testimony-item${isJustAdded(item) ? ' is-new' : ''}">
           <div class="testimony-head">
             <span class="testimony-badge">${icons.check} Respondida</span>
             <span class="testimony-date">${esc(formatDate(item.answeredDate))}</span>
