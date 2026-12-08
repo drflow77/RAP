@@ -1,11 +1,12 @@
 // Notification & Text-to-Speech Audio Service
 import { registerPlugin } from '@capacitor/core';
 import { LocalNotifications } from '@capacitor/local-notifications';
-import { isNative } from '../platform.js';
+import { isNative, isNativeIOS } from '../platform.js';
 
-// Plugin propio de la app Android (RapVoicePlugin.java): lee con la voz del
-// teléfono como audio multimedia, para que salga por el altavoz o el Bluetooth
-// del auto y no como llamada.
+// Plugin propio de la app nativa (RapVoicePlugin.java en Android,
+// RapVoicePlugin.swift en iOS): lee con la voz del teléfono como audio
+// multimedia, para que salga por el altavoz o el Bluetooth del auto y, en
+// iPhone, suene aunque esté en modo Silencio.
 const RapVoice = registerPlugin('RapVoice');
 
 // La lectura va frase por frase para poder pausarla y continuar donde se
@@ -59,7 +60,9 @@ async function playNative(from) {
     const onEnd = reading?.onEnd;
     reading = null;
     onEnd?.();
-    alert('No se pudo leer en voz alta. Revisa que tu teléfono tenga una voz en español en Ajustes > Texto a voz.');
+    alert(isNativeIOS
+      ? 'No se pudo leer en voz alta. Revisa que tu iPhone tenga una voz en español en Ajustes > Accesibilidad > Contenido leído > Voces.'
+      : 'No se pudo leer en voz alta. Revisa que tu teléfono tenga una voz en español en Ajustes > Texto a voz.');
   }
 }
 
@@ -252,8 +255,9 @@ export const notificationService = {
   },
 
   // Speech Synthesis for Audio Devotional Reading.
-  // En Android (Capacitor) el WebView no trae speechSynthesis, así que se usa
-  // el motor de voz del teléfono con el plugin nativo.
+  // En la app nativa (Capacitor) se usa el motor de voz del teléfono con el
+  // plugin propio: el WebView de Android no trae speechSynthesis y el de
+  // iPhone se calla en modo Silencio.
   speakDevotional(devotional, onEnd = null) {
     if (!isNative && !('speechSynthesis' in window)) {
       alert('Tu navegador no soporta lectura de audio.');

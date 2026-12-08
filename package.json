@@ -8,13 +8,17 @@
     "build": "vite build",
     "preview": "vite preview",
     "build:native": "BASE_PATH=./ vite build && cap sync android",
-    "android": "npm run build:native && cap open android"
+    "android": "npm run build:native && cap open android",
+    "build:ios": "BASE_PATH=./ vite build && cap sync ios",
+    "ios": "npm run build:ios && cap open ios"
   },
   "dependencies": {
     "@capacitor/android": "^8.5.3",
     "@capacitor/core": "^8.5.3",
+    "@capacitor/ios": "^8.6.3",
     "@capacitor/local-notifications": "^8.3.1",
     "@capacitor/share": "^8.0.3",
+    "@lottiefiles/dotlottie-web": "^0.83.2",
     "canvas-confetti": "^1.9.4",
     "lucide": "^0.475.0"
   },

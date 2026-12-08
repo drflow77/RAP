@@ -1,7 +1,10 @@
-// ¿Corre dentro del contenedor nativo (Capacitor/Android) y no en un navegador?
+// ¿Corre dentro del contenedor nativo (Capacitor: Android o iOS) y no en un navegador?
 // Capacitor inyecta window.Capacitor antes de cargar la página, así que no hace
 // falta importar el paquete en la versión web.
 export const isNative = Boolean(window.Capacitor?.isNativePlatform?.());
 
-// Para los estilos que solo cambian en la app de Android (html[data-native]).
+// ¿Es la app nativa de iPhone/iPad?
+export const isNativeIOS = isNative && window.Capacitor?.getPlatform?.() === 'ios';
+
+// Para los estilos que solo cambian en la app nativa (html[data-native]).
 if (isNative) document.documentElement.setAttribute('data-native', '');

@@ -68,7 +68,7 @@ function renderLegalSheet(container, key, props) {
 
 // Compartir RAP: código QR para escanear con otro teléfono y botón de compartir.
 // En iPhone no hay Play Store, así que su QR lleva a la versión web (se instala
-// desde Safari); en Android y en la app nativa se muestra primero Google Play.
+// desde Safari); en Android se muestra primero Google Play.
 const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent)
   || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 
@@ -77,7 +77,7 @@ function renderShareSheet(container, props) {
     { key: 'play', label: 'Android', hint: 'Escanéalo con la cámara para abrir RAP en Google Play' },
     { key: 'web', label: 'iPhone y PC', hint: 'Abre RAP en el navegador; en iPhone, en Safari toca Compartir › «Agregar a inicio»' }
   ];
-  const initial = !isNative && isIOS ? 'web' : 'play';
+  const initial = isIOS ? 'web' : 'play';
 
   renderSubSheet(container, props, {
     title: 'Compartir RAP',
