@@ -3001,6 +3001,30 @@ select.bible-version-chip {
   color: var(--ink);
 }
 
+/* La misma llama del teléfono, al final de la tarjeta */
+.side-streak-flame {
+  margin-left: auto;
+  flex: none;
+  display: grid;
+  place-items: center;
+  color: var(--acc);
+}
+
+.side-streak-flame svg {
+  width: 17px;
+  height: 20px;
+}
+
+/* La racha subió: el círculo da un salto con una onda y la llama se aviva */
+.side-streak.streak-up .side-streak-num {
+  animation: streak-pop 1s cubic-bezier(.3, 1.4, .5, 1) .3s both;
+}
+
+.side-streak.streak-up .side-streak-flame svg {
+  transform-origin: 50% 90%;
+  animation: streak-flame .7s ease-in-out .3s 2;
+}
+
 .side-foot {
   margin-top: auto;
   display: flex;

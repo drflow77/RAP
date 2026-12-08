@@ -304,6 +304,7 @@ async function renderApp() {
   renderSidebar(sidebarContainer, {
     currentTab: appState.currentTab,
     streakInfo: appState.streakInfo,
+    pulse: streakPulse,
     theme: appState.settings.theme,
     logoUrl: `${import.meta.env.BASE_URL}brand/logo-faa.png`,
     readings: appState.currentReadings,

@@ -23,6 +23,7 @@ const NAV_ITEMS = [
 export function renderSidebar(container, {
   currentTab,
   streakInfo,
+  pulse = false,
   theme,
   logoUrl,
   readings,
@@ -56,12 +57,13 @@ export function renderSidebar(container, {
         `).join('')}
       </nav>
 
-      <button class="side-streak" id="side-streak" title="Ver tu racha">
+      <button class="side-streak${pulse ? ' streak-up' : ''}" id="side-streak" title="Ver tu racha">
         <span class="side-streak-num">${dias}</span>
         <span class="side-streak-copy">
           <span class="side-streak-label">Racha</span>
           <span class="side-streak-days">${esc(diasCopy)}</span>
         </span>
+        <span class="side-streak-flame">${icons.flame}</span>
       </button>
 
       ${readings ? `
