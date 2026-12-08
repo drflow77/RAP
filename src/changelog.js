@@ -3,6 +3,16 @@
 // publicación, y mantén igual package.json y el CACHE_NAME de public/sw.js.
 export const CHANGELOG = [
   {
+    version: '1.10.0',
+    date: '2026-12-08',
+    changes: [
+      'Mientras la app lee en voz alta, el botón muestra unas barritas que se mueven, para que se note que está sonando (devocional, Biblia y cita del mes)',
+      'La llama de la racha da un pequeño salto cuando sumas un día',
+      'Oraciones respondidas: al registrar una, la palomita se dibuja',
+      'App de Android: el logo de la bienvenida cobra vida al abrir; el aro se traza y la llama se enciende'
+    ]
+  },
+  {
     version: '1.9.1',
     date: '2026-12-02',
     changes: [
