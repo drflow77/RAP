@@ -9,7 +9,7 @@ export const LEGAL_CONTACT = 'privacidad@medicode-solutions.com';
 export const LEGAL = {
   terminos: {
     title: 'Términos y condiciones',
-    updated: '4 de noviembre de 2026',
+    updated: '10 de diciembre de 2026',
     sections: [
       {
         h: 'Aceptación',
@@ -34,7 +34,7 @@ export const LEGAL = {
       },
       {
         h: 'Contenido',
-        p: ['Los devocionales se basan en la metodología de oración de Ensancha Guatemala y se comparten con fines de edificación, sin costo. El texto bíblico incluido es la Reina-Valera 1909, de dominio público. El diseño, el código y los textos propios de la aplicación pertenecen a Medicode Solutions.']
+        p: ['Los devocionales se comparten con fines de edificación, sin costo. El texto bíblico incluido es la Reina-Valera 1909, de dominio público. En los versículos de los devocionales y en los versículos para memorizar se puso «Señor» donde la Reina-Valera 1909 dice «Jehová»; la Biblia completa de la app conserva el texto original. El diseño, el código y los textos propios de la aplicación pertenecen a Medicode Solutions.']
       },
       {
         h: 'Enlaces externos',

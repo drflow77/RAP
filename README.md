@@ -5,8 +5,6 @@ PWA de oración diaria en español basada en el método **RAP**: **R**elación (
 
 > "Nunca estás demasiado ocupado para no orar."
 
-Inspirada en la metodología de oración de Ensancha Guatemala.
-
 ## Qué incluye
 
 - **365 devocionales**, uno por día del año, con versículo, reflexión y declaración.

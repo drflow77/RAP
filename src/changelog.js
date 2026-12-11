@@ -3,6 +3,16 @@
 // publicación, y mantén igual package.json y el CACHE_NAME de public/sw.js.
 export const CHANGELOG = [
   {
+    version: '1.11.0',
+    date: '2026-12-10',
+    changes: [
+      'Los versículos de los devocionales y los de memorizar ahora son de la Reina-Valera 1909, con «Señor» en lugar de «Jehová»; por eso algunas palabras cambian (por ejemplo, «caridad» por «amor»)',
+      'iPhone y iPad: en la versión web, la lectura en voz alta va de corrido en lugar de frase por frase, para evitar saltos en el auto',
+      'Versión web: el círculo del logo de la bienvenida se dibuja al abrir',
+      'Términos y condiciones actualizados'
+    ]
+  },
+  {
     version: '1.10.0',
     date: '2026-12-08',
     changes: [

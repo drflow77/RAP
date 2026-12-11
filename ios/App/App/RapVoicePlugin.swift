@@ -23,8 +23,10 @@ public class RapVoicePlugin: CAPPlugin, CAPBridgedPlugin, AVSpeechSynthesizerDel
     // ya detenida no se confunden con los de la nueva.
     private var synthesizer: AVSpeechSynthesizer?
     private var current: CAPPluginCall?
-    private var indexes: [ObjectIdentifier: Int] = [:]
-    private var lastUtterance: AVSpeechUtterance?
+    // Las frases se entregan una por una, al terminar la anterior: en iOS 27 la
+    // cola de AVSpeechSynthesizer puede leerlas en desorden si se mandan juntas.
+    private var utterances: [AVSpeechUtterance] = []
+    private var position = 0
     private var releaseSession: DispatchWorkItem?
 
     override public func load() {
@@ -71,15 +73,15 @@ public class RapVoicePlugin: CAPPlugin, CAPBridgedPlugin, AVSpeechSynthesizerDel
             let voice = Self.bestSpanishVoice()
             let rate = AVSpeechUtteranceDefaultSpeechRate * (call.getFloat("rate") ?? 1.0)
             let pitch = call.getFloat("pitch") ?? 1.0
-            for (i, text) in texts.enumerated() {
+            self.utterances = texts.map { text in
                 let utterance = AVSpeechUtterance(string: text)
                 utterance.voice = voice
                 utterance.rate = min(max(rate, AVSpeechUtteranceMinimumSpeechRate), AVSpeechUtteranceMaximumSpeechRate)
                 utterance.pitchMultiplier = min(max(pitch, 0.5), 2.0)
-                self.indexes[ObjectIdentifier(utterance)] = i
-                self.lastUtterance = utterance
-                synth.speak(utterance)
+                return utterance
             }
+            self.position = 0
+            synth.speak(self.utterances[0])
         }
     }
 
@@ -128,8 +130,8 @@ public class RapVoicePlugin: CAPPlugin, CAPBridgedPlugin, AVSpeechSynthesizerDel
         let synth = synthesizer
         current = nil
         synthesizer = nil
-        lastUtterance = nil
-        indexes.removeAll()
+        utterances.removeAll()
+        position = 0
 
         if let synth = synth {
             synth.delegate = nil
@@ -170,15 +172,24 @@ public class RapVoicePlugin: CAPPlugin, CAPBridgedPlugin, AVSpeechSynthesizerDel
     public func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didStart utterance: AVSpeechUtterance) {
         DispatchQueue.main.async {
             guard synthesizer === self.synthesizer,
-                  let index = self.indexes[ObjectIdentifier(utterance)] else { return }
-            self.notifyListeners("progress", data: ["index": index])
+                  self.isCurrent(utterance) else { return }
+            self.notifyListeners("progress", data: ["index": self.position])
         }
     }
 
     public func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didFinish utterance: AVSpeechUtterance) {
         DispatchQueue.main.async {
-            guard synthesizer === self.synthesizer, utterance === self.lastUtterance else { return }
-            self.finish(completed: true)
+            guard synthesizer === self.synthesizer, self.isCurrent(utterance) else { return }
+            self.position += 1
+            if self.position < self.utterances.count {
+                synthesizer.speak(self.utterances[self.position])
+            } else {
+                self.finish(completed: true)
+            }
         }
+    }
+
+    private func isCurrent(_ utterance: AVSpeechUtterance) -> Bool {
+        position < utterances.count && utterances[position] === utterance
     }
 }

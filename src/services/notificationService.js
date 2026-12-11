@@ -17,7 +17,8 @@ let reading = null; // { key, sentences, index, state: 'playing' | 'paused', onE
 let run = 0;
 
 function splitSentences(text) {
-  return (text.match(/[^.!?¿¡]+[.!?]*\s*/g) || [text]).map((s) => s.trim()).filter(Boolean);
+  // Sin letras ni números (una comilla suelta) no hay nada que leer
+  return (text.match(/[^.!?¿¡]+[.!?]*\s*/g) || [text]).map((s) => s.trim()).filter((s) => /[\p{L}\d]/u.test(s));
 }
 
 const devotionalKey = (d) => `${d.title}|${d.passage}`;
@@ -66,20 +67,48 @@ async function playNative(from) {
   }
 }
 
+// En iPhone, Safari saca la voz por un canal de audio aparte que puede abrirse
+// y cerrarse con cada texto que se le manda; en CarPlay eso se puede oír como
+// saltos entre frases. Ahí se manda todo en un solo bloque, y los avisos de
+// palabra (onboundary) dicen por qué frase va, para la pausa. En los demás
+// navegadores va frase por frase: Chrome corta los textos largos.
+// (En iPhone y iPad todos los navegadores usan el motor de Safari.)
+const isAppleMobile = /Apple/.test(navigator.vendor) && navigator.maxTouchPoints > 1;
+const MAX_BLOCK = 4000; // solo lo pasan capítulos largos de la Biblia
+
+// Agrupa las frases desde `from`: [{ text, starts: [{ index, at }] }], donde
+// `at` es la posición de cada frase dentro del texto del bloque.
+function speechBlocks(sentences, from) {
+  const blocks = [];
+  for (let i = from; i < sentences.length; i++) {
+    const last = blocks[blocks.length - 1];
+    if (isAppleMobile && last && last.text.length + sentences[i].length < MAX_BLOCK) {
+      last.starts.push({ index: i, at: last.text.length + 1 });
+      last.text += ` ${sentences[i]}`;
+    } else {
+      blocks.push({ text: sentences[i], starts: [{ index: i, at: 0 }] });
+    }
+  }
+  return blocks;
+}
+
 function playWeb(from) {
   const current = ++run;
   const synth = window.speechSynthesis;
   synth.cancel();
-  const { sentences } = reading;
-  for (let i = from; i < sentences.length; i++) {
-    const u = new SpeechSynthesisUtterance(sentences[i]);
+  const blocks = speechBlocks(reading.sentences, from);
+  blocks.forEach(({ text, starts }, b) => {
+    const u = new SpeechSynthesisUtterance(text);
     u.rate = 0.95;
     u.pitch = 1.0;
     applyVoice(u);
-    u.onstart = () => {
-      if (current === run && reading) reading.index = i;
+    const markProgress = (charIndex) => {
+      if (current !== run || !reading) return;
+      for (const { index, at } of starts) if (at <= charIndex) reading.index = index;
     };
-    if (i === sentences.length - 1) {
+    u.onstart = () => markProgress(0);
+    u.onboundary = (e) => markProgress(e.charIndex);
+    if (b === blocks.length - 1) {
       u.onend = () => {
         if (current === run) finishReading();
       };
@@ -88,7 +117,7 @@ function playWeb(from) {
       if (current === run && e.error !== 'interrupted' && e.error !== 'canceled') finishReading();
     };
     synth.speak(u);
-  }
+  });
 }
 
 function halt() {

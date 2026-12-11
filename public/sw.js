@@ -23,7 +23,8 @@
 // v23: tema Navidad con luces y nieve (1.9.0).
 // v24: adorno navideño junto al botón en la app de Android (1.9.1).
 // v25: barritas en el botón de audio, pulso de la racha y palomita animada (1.10.0).
-const CACHE_NAME = 'rap-app-v25';
+// v26: versículos en la Reina-Valera 1909, voz de corrido en iPhone y logo animado (1.11.0).
+const CACHE_NAME = 'rap-app-v26';
 // Caché aparte para las fuentes de Google: no se borra al subir de versión,
 // porque su contenido no cambia y volver a descargarlas es caro.
 const FONT_CACHE = 'rap-fonts-v1';
@@ -41,6 +42,7 @@ const ASSETS_TO_CACHE = [
   './icons/apple-touch-icon.png',
   './icons/nav-biblia.svg',
   './brand/logo-faa.png',
+  './brand/logo-faa-texto.png',
   './data/devotionals.json',
   // La Biblia pesa unos 4 MB (1.2 MB comprimida). Se guarda al instalar para
   // que funcione sin conexión aunque nunca se haya abierto la pestaña.

@@ -32,6 +32,19 @@ const RAP_LOGO_SVG = `
     </g>
   </svg>`;
 
+// Logo de la Fundación para la versión web, con la misma animación: el círculo
+// se traza y las letras aparecen. El círculo es el de logo-faa.png dibujado
+// como línea; las letras van aparte (logo-faa-texto.png) como máscara, para
+// tomar el color de cada tema. Sin animación se ve igual que logo-faa.png.
+const faaLogo = (textUrl) => `
+  <div class="welcome-logo" role="img" aria-label="Fundación Amigos Axapusco">
+    <svg viewBox="0 0 403 397" aria-hidden="true">
+      <path class="logo-ring" pathLength="1" d="M27.2 130.4 A191.9 194.2 0 1 1 22.3 251.6"
+            fill="none" stroke="currentColor" stroke-width="7.4"/>
+    </svg>
+    <div class="faa-text" style="-webkit-mask-image:url('${textUrl}');mask-image:url('${textUrl}')"></div>
+  </div>`;
+
 export function renderWelcomeMemoryModal(container, { currentDate, onClose }) {
   const currentMonth = currentDate.getMonth() + 1;
   const item = getMemoryVerseForDate(currentDate);
@@ -46,7 +59,7 @@ export function renderWelcomeMemoryModal(container, { currentDate, onClose }) {
   });
 
   // Ruta estable (no lleva hash), así el service worker puede precachearla.
-  const logoUrl = `${import.meta.env.BASE_URL}brand/logo-faa.png`;
+  const logoTextUrl = `${import.meta.env.BASE_URL}brand/logo-faa-texto.png`;
 
   container.innerHTML = `
     <div class="welcome-overlay" id="welcome-overlay">
@@ -54,8 +67,7 @@ export function renderWelcomeMemoryModal(container, { currentDate, onClose }) {
         <div class="welcome-brand">
           ${isNative
             ? RAP_LOGO_SVG
-            : `<div class="welcome-logo" role="img" aria-label="Fundación Amigos Axapusco"
-               style="-webkit-mask-image:url('${logoUrl}');mask-image:url('${logoUrl}')"></div>`}
+            : faaLogo(logoTextUrl)}
         </div>
 
         <div>

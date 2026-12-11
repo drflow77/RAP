@@ -9,70 +9,70 @@ export const MONTHLY_MEMORY_VERSES = [
     monthName: "Enero",
     theme: "Fe y Visión",
     passage: "Jeremías 29:11",
-    verse: "Porque yo sé los pensamientos que tengo acerca de vosotros, dice Jehová, pensamientos de paz, y no de mal, para daros el fin que esperáis."
+    verse: "Porque yo sé los pensamientos que tengo acerca de vosotros, dice el Señor, pensamientos de paz, y no de mal, para daros el fin que esperáis."
   },
   {
     month: 2,
     monthName: "Febrero",
     theme: "El Amor",
     passage: "1 Corintios 13:13",
-    verse: "Y ahora permanecen la fe, la esperanza y el amor, estos tres; pero el mayor de ellos es el amor."
+    verse: "Y ahora permanecen la fe, la esperanza, y la caridad, estas tres: empero la mayor de ellas es la caridad."
   },
   {
     month: 3,
     monthName: "Marzo",
     theme: "Fuerzas Nuevas",
     passage: "Isaías 40:31",
-    verse: "Pero los que esperan a Jehová tendrán nuevas fuerzas; levantarán alas como las águilas; correrán, y no se cansarán; caminarán, y no se fatigarán."
+    verse: "Mas los que esperan al Señor tendrán nuevas fuerzas; levantarán las alas como águilas; correrán, y no se cansarán; caminarán, y no se fatigarán."
   },
   {
     month: 4,
     monthName: "Abril",
     theme: "Nueva Criatura",
     passage: "2 Corintios 5:17",
-    verse: "De modo que si alguno está en Cristo, nueva criatura es; las cosas viejas pasaron; he aquí todas son hechas nuevas."
+    verse: "De modo que si alguno está en Cristo, nueva criatura es: las cosas viejas pasaron; he aquí todas son hechas nuevas."
   },
   {
     month: 5,
     monthName: "Mayo",
     theme: "Confianza en Dios",
     passage: "Proverbios 3:5-6",
-    verse: "Fíate de Jehová de todo tu corazón, y no te apoyes en tu propia prudencia. Reconócelo en todos tus caminos, y él enderezará tus veredas."
+    verse: "Fíate del Señor de todo tu corazón, y no estribes en tu prudencia. Reconócelo en todos tus caminos, y él enderezará tus veredas."
   },
   {
     month: 6,
     monthName: "Junio",
     theme: "Paz en la Oración",
     passage: "Filipenses 4:6-7",
-    verse: "Por nada estéis afanosos, sino sean conocidas vuestras peticiones delante de Dios en toda oración y ruego, con acción de gracias. Y la paz de Dios guardará vuestros corazones."
+    verse: "Por nada estéis afanosos; sino sean notorias vuestras peticiones delante de Dios en toda oración y ruego, con hacimiento de gracias. Y la paz de Dios, que sobrepuja todo entendimiento, guardará vuestros corazones y vuestros entendimientos en Cristo Jesús."
   },
   {
     month: 7,
     monthName: "Julio",
     theme: "Valentía y Esfuerzo",
     passage: "Josué 1:9",
-    verse: "Mira que te mando que te esfuerces y seas valiente; no temas ni desmayes, porque Jehová tu Dios estará contigo en dondequiera que vayas."
+    verse: "Mira que te mando que te esfuerces y seas valiente: no temas ni desmayes, porque el Señor tu Dios será contigo en donde quiera que fueres."
   },
   {
     month: 8,
     monthName: "Agosto",
     theme: "Propósito Eterno",
     passage: "Romanos 8:28",
-    verse: "Y sabemos que a los que aman a Dios, todas las cosas les ayudan a bien, esto es, a los que conforme a su propósito son llamados."
+    verse: "Y sabemos que a los que a Dios aman, todas las cosas les ayudan a bien, es a saber, a los que conforme al propósito son llamados."
   },
   {
     month: 9,
     monthName: "Septiembre",
     theme: "Humildad en la Prueba",
     passage: "Génesis 50:20",
-    verse: "Vosotros pensasteis mal contra mí, mas Dios lo encaminó a bien, para hacer lo que vemos hoy, para mantener en vida a mucho pueblo."
+    verse: "Vosotros pensasteis mal sobre mí, mas Dios lo encaminó a bien, para hacer lo que vemos hoy, para mantener en vida a mucho pueblo."
   },
   {
     month: 10,
     monthName: "Octubre",
     theme: "Luz en medio de las tinieblas",
     passage: "Juan 8:12",
-    verse: "Otra vez Jesús les habló, diciendo: Yo soy la luz del mundo; el que me sigue, no andará en tinieblas, sino que tendrá la luz de la vida."
+    verse: "Y hablóles Jesús otra vez, diciendo: Yo soy la luz del mundo: el que me sigue, no andará en tinieblas, mas tendrá la lumbre de la vida."
   },
   {
     month: 11,
@@ -93,7 +93,7 @@ export const MONTHLY_MEMORY_VERSES = [
       {
         fromDay: 15,
         passage: "Lucas 2:14",
-        verse: "¡Gloria a Dios en las alturas, y en la tierra paz, buena voluntad para con los hombres!"
+        verse: "Gloria en las alturas a Dios, y en la tierra paz, buena voluntad para con los hombres."
       }
     ]
   }
