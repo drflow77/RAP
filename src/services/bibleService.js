@@ -109,6 +109,34 @@ export function parseReference(input) {
   return ref;
 }
 
+// Pasaje del devocional con varias citas, una por cita que se puede abrir:
+// "1 Samuel 18:1-4; 20:12-17; Proverbios 17:17" →
+// [{ label: '1 Samuel 18:1-4', target }, { label: '1 Samuel 20:12-17', target }, …]
+// Una cita sin libro usa el de la anterior. En "Juan 4:25-30, 39-42" se abre
+// el primer tramo. `target` es una cita que parseReference entiende.
+export function splitPassage(passage) {
+  const out = [];
+  let lastBook = null;
+  for (const raw of String(passage || '').split(';')) {
+    const part = raw.trim();
+    if (!part) continue;
+    const first = part.split(',')[0].trim();
+    let label = part;
+    let ref = parseReference(first);
+    if (!ref && lastBook !== null && /^\d+\s*[:.]/.test(first)) {
+      const name = BIBLE_BOOKS[lastBook].name;
+      ref = parseReference(`${name} ${first}`);
+      label = `${name} ${part}`;
+    }
+    if (!ref?.chapter) continue;
+    lastBook = ref.book;
+    let target = `${BIBLE_BOOKS[ref.book].name} ${ref.chapter}`;
+    if (ref.verse) target += `:${ref.verse}${ref.verseEnd ? `-${ref.verseEnd}` : ''}`;
+    out.push({ label, target });
+  }
+  return out;
+}
+
 function findBook(name) {
   if (!name) return -1;
   const exact = BIBLE_BOOKS.findIndex((b) => normalize(b.name) === name || b.alias.includes(name));

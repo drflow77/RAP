@@ -170,7 +170,11 @@ export function getSpanishVoices() {
     .sort((a, b) => voiceScore(b) - voiceScore(a));
 }
 
-// Voz elegida en Ajustes; si no hay (o ya no está), la más natural
+// Voz elegida en Ajustes; si no hay (o ya no está), la más natural.
+// En iPhone/iPad, sin voz elegida, no se fija ninguna: así iOS usa la voz
+// predeterminada de Contenido leído, que puede ser una de Siri. Las voces de
+// Siri no salen en getVoices(), y fijar una de la lista sonaba robótica a
+// partir de la segunda lectura (en la primera la lista aún venía vacía).
 function applyVoice(utterance, voiceURI) {
   let preferredURI = voiceURI;
   if (preferredURI === undefined) {
@@ -179,6 +183,10 @@ function applyVoice(utterance, voiceURI) {
     } catch (e) {
       preferredURI = null;
     }
+  }
+  if (isAppleMobile && !preferredURI) {
+    utterance.lang = 'es-MX';
+    return;
   }
   const voices = getSpanishVoices();
   const chosen = (preferredURI && voices.find((v) => v.voiceURI === preferredURI)) || voices[0];

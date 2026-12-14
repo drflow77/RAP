@@ -2,6 +2,7 @@
 import { notificationService } from '../services/notificationService.js';
 import { icons } from './icons.js';
 import { esc } from './escape.js';
+import { splitPassage } from '../services/bibleService.js';
 
 // Compañeros navideños junto al botón de escuchar (solo se ven con el tema
 // Navidad). Un muñeco de nieve los días nones y un reno los pares (según el día que se está viendo).
@@ -54,6 +55,8 @@ export function renderDevotionalCard(container, devotional, { onOpenPassage, dat
     paused: { icon: icons.play, label: 'Continuar' }
   };
   const audioState = notificationService.playbackState(devotional);
+  // Una cita por botón: los días con dos o tres citas abren cada una
+  const passages = splitPassage(devotional.passage);
 
   container.innerHTML = `
     <div class="devotional-card">
@@ -77,10 +80,18 @@ export function renderDevotionalCard(container, devotional, { onOpenPassage, dat
         <blockquote class="verse-box">
           <p class="verse-text">“${esc(devotional.verse)}”</p>
           <span class="verse-passage">${esc(devotional.passage)}</span>
-          ${onOpenPassage ? `
-          <button class="verse-open-bible" id="btn-open-passage">
+          ${onOpenPassage && passages.length === 1 ? `
+          <button class="verse-open-bible" data-target="${esc(passages[0].target)}">
             ${icons.bible}<span>Leer el capítulo completo</span>
           </button>` : ''}
+          ${onOpenPassage && passages.length > 1 ? `
+          <div class="verse-open-list">
+            <span class="verse-open-label">Leer en la Biblia</span>
+            ${passages.map((p) => `
+            <button class="verse-open-bible" data-target="${esc(p.target)}" aria-label="Abrir ${esc(p.label)} en la Biblia">
+              ${icons.bible}<span>${esc(p.label)}</span>
+            </button>`).join('')}
+          </div>` : ''}
         </blockquote>
 
         ${devotional.pending ? `
@@ -132,9 +143,11 @@ export function renderDevotionalCard(container, devotional, { onOpenPassage, dat
     </div>
   `;
 
-  container.querySelector('#btn-open-passage')?.addEventListener('click', () => {
-    notificationService.stopSpeaking();
-    onOpenPassage(devotional.passage);
+  container.querySelectorAll('.verse-open-bible').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      notificationService.stopSpeaking();
+      onOpenPassage(btn.dataset.target);
+    });
   });
 
   // Audio: escuchar → pausar → continuar donde se quedó; ■ detiene

@@ -34,8 +34,19 @@ const ui = {
   chapter: saved.lastChapter,
   query: '',
   selected: new Set(),
-  focusVerses: null // versículos a los que llevar la vista al abrir el capítulo
+  focusVerses: null, // versículos a los que llevar la vista al abrir el capítulo
+  dayPassage: null // { book, chapter, verses }: el pasaje del devocional, marcado mientras se lee
 };
+
+// Colores para resaltar versículos (como en YouVersion). Cada uno con su
+// nombre a la vista: no todos distinguen bien los colores.
+const HIGHLIGHT_COLORS = [
+  { id: 'amarillo', name: 'Amarillo' },
+  { id: 'verde', name: 'Verde' },
+  { id: 'azul', name: 'Azul' },
+  { id: 'rosa', name: 'Rosa' },
+  { id: 'naranja', name: 'Naranja' }
+];
 
 let root = null;
 let data = null;
@@ -103,7 +114,11 @@ export function renderBible(container, { target = null, onTargetConsumed, plan =
   // Viene de "Leer el capítulo" en el devocional
   if (target) {
     const ref = parseReference(target);
-    if (ref?.chapter) openReader(ref.book, ref.chapter, rangeOf(ref), false);
+    if (ref?.chapter) {
+      const verses = rangeOf(ref);
+      ui.dayPassage = verses ? { book: ref.book, chapter: ref.chapter, verses } : null;
+      openReader(ref.book, ref.chapter, verses, false);
+    }
     onTargetConsumed?.();
   }
 
@@ -388,6 +403,10 @@ function drawReader() {
     : ui.book < BIBLE_BOOKS.length - 1 ? { book: ui.book + 1, chapter: 1 } : null;
 
   const focus = new Set(ui.focusVerses || []);
+  const colors = storage.getChapterHighlights(ui.book, ui.chapter);
+  const day = ui.dayPassage && ui.dayPassage.book === ui.book && ui.dayPassage.chapter === ui.chapter
+    ? new Set(ui.dayPassage.verses)
+    : new Set();
   const audioState = notificationService.playbackState(chapterAudioKey());
 
   root.innerHTML = `
@@ -407,6 +426,8 @@ function drawReader() {
         </button>
       </div>
 
+      ${day.size ? `<p class="bible-day-note"><span class="bible-day-swatch"></span>Marcado: el pasaje del devocional (${esc(formatReference(ui.book, ui.chapter, [...day]))})</p>` : ''}
+
       <article class="bible-text" id="bible-text">
         ${verses.map((text, i) => {
           const n = i + 1;
@@ -414,7 +435,8 @@ function drawReader() {
             'bv',
             ui.selected.has(n) ? 'selected' : '',
             savedHere.has(n) ? 'saved' : '',
-            focus.has(n) ? 'focus' : ''
+            colors[n] ? `hl hl-${colors[n]}` : day.has(n) ? 'day' : '',
+            focus.has(n) && !day.has(n) ? 'focus' : ''
           ].filter(Boolean).join(' ');
           return `<span class="${cls}" data-v="${n}"><sup>${n}</sup>${esc(text)} </span>`;
         }).join('')}
@@ -497,6 +519,9 @@ function selectionBar() {
   const verses = [...ui.selected];
   const allSaved = verses.every((v) => storage.isVerseSaved(ui.book, ui.chapter, v));
   const listening = notificationService.playbackState(selectionAudioKey()) !== 'idle';
+  const colors = storage.getChapterHighlights(ui.book, ui.chapter);
+  const anyHighlighted = verses.some((v) => colors[v]);
+  const current = verses.every((v) => colors[v] && colors[v] === colors[verses[0]]) ? colors[verses[0]] : null;
   return `
     <div id="bible-selection" class="bible-selection" role="toolbar" aria-label="Versículos seleccionados">
       <div class="bible-selection-head">
@@ -512,6 +537,18 @@ function selectionBar() {
         <button class="bible-sel-btn ${allSaved ? 'on' : ''}" id="bible-sel-save" aria-label="${allSaved ? 'Quitar de guardados' : 'Guardar'}">
           ${icons.bookmark}<span>${allSaved ? 'Guardado' : 'Guardar'}</span>
         </button>
+      </div>
+      <div class="bible-highlight-row" role="group" aria-label="Resaltar">
+        ${HIGHLIGHT_COLORS.map((c) => `
+          <button class="bible-hl-btn" data-color="${c.id}" aria-label="Resaltar en ${c.name.toLowerCase()}" ${current === c.id ? 'aria-pressed="true"' : ''}>
+            <span class="bible-hl-dot hl-${c.id}">${current === c.id ? icons.check : ''}</span>
+            <span class="bible-hl-name">${c.name}</span>
+          </button>`).join('')}
+        ${anyHighlighted ? `
+          <button class="bible-hl-btn" data-color="" aria-label="Quitar resaltado">
+            <span class="bible-hl-dot none">${icons.close}</span>
+            <span class="bible-hl-name">Quitar</span>
+          </button>` : ''}
       </div>
     </div>
   `;
@@ -590,6 +627,28 @@ function bindSelectionBar() {
       root.querySelector(`.bv[data-v="${v}"]`)?.classList.toggle('saved', nowSaved);
     });
     refreshSelectionBar();
+  });
+
+  // Resaltar: se pinta y se cierra la selección, como en YouVersion
+  bar.querySelectorAll('.bible-hl-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const color = btn.dataset.color || null;
+      const verses = [...ui.selected];
+      storage.setHighlight(ui.book, ui.chapter, verses, color);
+      const day = ui.dayPassage && ui.dayPassage.book === ui.book && ui.dayPassage.chapter === ui.chapter
+        ? ui.dayPassage.verses
+        : [];
+      verses.forEach((v) => {
+        const el = root.querySelector(`.bv[data-v="${v}"]`);
+        if (!el) return;
+        el.classList.remove('selected', 'hl', 'day', ...HIGHLIGHT_COLORS.map((c) => `hl-${c.id}`));
+        if (color) el.classList.add('hl', `hl-${color}`);
+        else if (day.includes(v)) el.classList.add('day');
+      });
+      stopSelectionAudio();
+      ui.selected = new Set();
+      refreshSelectionBar();
+    });
   });
 
   bar.querySelector('#bible-sel-clear').addEventListener('click', () => {

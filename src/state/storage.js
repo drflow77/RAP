@@ -15,7 +15,8 @@ const DEFAULT_BIBLE = {
   version: 'rv1909',
   lastBook: 42, // Juan
   lastChapter: 1,
-  saved: [] // [{ book, chapter, verse, savedAt }]
+  saved: [], // [{ book, chapter, verse, savedAt }]
+  highlights: {} // { 'libro:capítulo:versículo': 'amarillo' | 'verde' | … }
 };
 
 const DEFAULT_SETTINGS = {
@@ -248,6 +249,27 @@ export const storage = {
     return this.getBibleState().saved.some(
       (s) => s.book === book && s.chapter === chapter && s.verse === verse
     );
+  },
+
+  // Colores de resaltado de un capítulo: { versículo: color }
+  getChapterHighlights(book, chapter) {
+    const prefix = `${book}:${chapter}:`;
+    const out = {};
+    for (const [key, color] of Object.entries(this.getBibleState().highlights || {})) {
+      if (key.startsWith(prefix)) out[parseInt(key.slice(prefix.length), 10)] = color;
+    }
+    return out;
+  },
+
+  // Resalta los versículos con un color; con color null les quita el resaltado
+  setHighlight(book, chapter, verses, color) {
+    const highlights = { ...(this.getBibleState().highlights || {}) };
+    verses.forEach((v) => {
+      const key = `${book}:${chapter}:${v}`;
+      if (color) highlights[key] = color;
+      else delete highlights[key];
+    });
+    this.saveBibleState({ highlights });
   },
 
   // Guarda los versículos indicados; si ya estaban todos guardados, los quita.

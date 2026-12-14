@@ -156,7 +156,6 @@ export function renderSettingsModal(container, props) {
   const voices = isNative ? [] : getSpanishVoices();
   const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent)
     || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-  const hasGoodVoice = voices.some((v) => /premium|mejorad|enhanced/i.test(v.name));
 
   container.innerHTML = `
     <div class="modal-backdrop" id="modal-backdrop-el">
@@ -219,17 +218,17 @@ export function renderSettingsModal(container, props) {
             <div class="settings-hint">Al elegirla se escucha un ejemplo</div>
           </div>
           <select id="voice-select" class="settings-row-value">
-            <option value="">Automática</option>
+            <option value="">${isIOS ? 'La del iPhone (recomendada)' : 'Automática'}</option>
             ${voices.map((v) => `
               <option value="${esc(v.voiceURI)}" ${settings.voiceURI === v.voiceURI ? 'selected' : ''}>${esc(v.name)}</option>
             `).join('')}
           </select>
         </div>` : ''}
 
-        ${isIOS && !isNative && !hasGoodVoice ? `<div class="settings-block">
+        ${isIOS && !isNative ? `<div class="settings-block">
           <div>
             <div class="settings-label">Una voz más natural</div>
-            <div class="settings-hint">En el iPhone abre Ajustes › Accesibilidad › Contenido leído › Voces › Español, elige una voz (por ejemplo Paulina) y descarga la versión «Mejorada». Luego cierra y abre RAP: la usará sola.</div>
+            <div class="settings-hint">En el iPhone abre Ajustes › Accesibilidad › Contenido leído › Voces › Español y elige una voz de Siri (descárgala si lo pide). RAP lee con esa voz si arriba dejas «La del iPhone».</div>
           </div>
         </div>` : ''}
 

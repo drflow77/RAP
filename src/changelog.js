@@ -3,6 +3,17 @@
 // publicación, y mantén igual package.json y el CACHE_NAME de public/sw.js.
 export const CHANGELOG = [
   {
+    version: '1.12.0',
+    date: '2026-12-14',
+    changes: [
+      'Los días con dos o más citas muestran un botón para cada una; al tocarlo se abre la Biblia en ese pasaje (antes solo se podía abrir el primero)',
+      'Biblia: toca uno o varios versículos y resáltalos en amarillo, verde, azul, rosa o naranja; quedan guardados en tu teléfono',
+      'Al abrir un pasaje desde el devocional, sus versículos quedan marcados mientras lees el capítulo',
+      'iPhone y iPad (versión web): el devocional se lee siempre con la voz del iPhone, que puede ser la de Siri; antes, al detener y volver a reproducir, cambiaba a una voz robótica',
+      'Ajustes: en iPhone, cómo poner la voz de Siri para escuchar el devocional'
+    ]
+  },
+  {
     version: '1.11.0',
     date: '2026-12-10',
     changes: [
