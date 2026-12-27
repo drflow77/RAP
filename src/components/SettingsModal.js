@@ -1,6 +1,6 @@
 // SettingsModal Component — hoja inferior: color de la app, nombre, recordatorio, voz, datos, acerca de
 import { storage } from '../state/storage.js';
-import { notificationService, getSpanishVoices } from '../services/notificationService.js';
+import { notificationService, getSpanishVoices, isMacSafari } from '../services/notificationService.js';
 import { isNative } from '../platform.js';
 import { THEMES, normalizeTheme, TEXT_SCALES, normalizeTextScale, applyTextScale } from '../state/themes.js';
 import { icons } from './icons.js';
@@ -218,7 +218,7 @@ export function renderSettingsModal(container, props) {
             <div class="settings-hint">Al elegirla se escucha un ejemplo</div>
           </div>
           <select id="voice-select" class="settings-row-value">
-            <option value="">${isIOS ? 'La del iPhone (recomendada)' : 'Automática'}</option>
+            <option value="">${isIOS ? 'La del iPhone (recomendada)' : isMacSafari ? 'La de la Mac (recomendada)' : 'Automática'}</option>
             ${voices.map((v) => `
               <option value="${esc(v.voiceURI)}" ${settings.voiceURI === v.voiceURI ? 'selected' : ''}>${esc(v.name)}</option>
             `).join('')}
@@ -229,6 +229,13 @@ export function renderSettingsModal(container, props) {
           <div>
             <div class="settings-label">Una voz más natural</div>
             <div class="settings-hint">En el iPhone abre Ajustes › Accesibilidad › Contenido leído › Voces › Español y elige una voz de Siri (descárgala si lo pide). RAP lee con esa voz si arriba dejas «La del iPhone».</div>
+          </div>
+        </div>` : ''}
+
+        ${isMacSafari ? `<div class="settings-block">
+          <div>
+            <div class="settings-label">Una voz más natural</div>
+            <div class="settings-hint">En la Mac abre Ajustes del Sistema › Accesibilidad › Lectura y voz › Voz del sistema y elige una voz de Siri en español (descárgala si lo pide). RAP lee con esa voz si arriba dejas «La de la Mac».</div>
           </div>
         </div>` : ''}
 

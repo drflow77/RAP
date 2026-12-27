@@ -3,6 +3,13 @@
 // publicación, y mantén igual package.json y el CACHE_NAME de public/sw.js.
 export const CHANGELOG = [
   {
+    version: '1.14.1',
+    date: '2026-12-27',
+    changes: [
+      'Mac (versión web en Safari): el devocional y la Biblia se leen con la voz del sistema, que puede ser la de Siri; en Ajustes se explica cómo elegirla'
+    ]
+  },
+  {
     version: '1.14.0',
     date: '2026-12-27',
     changes: [

@@ -73,7 +73,8 @@ async function playNative(from) {
 // palabra (onboundary) dicen por qué frase va, para la pausa. En los demás
 // navegadores va frase por frase: Chrome corta los textos largos.
 // (En iPhone y iPad todos los navegadores usan el motor de Safari.)
-const isAppleMobile = /Apple/.test(navigator.vendor) && navigator.maxTouchPoints > 1;
+const isSafari = /Apple/.test(navigator.vendor);
+const isAppleMobile = isSafari && navigator.maxTouchPoints > 1;
 const MAX_BLOCK = 4000; // solo lo pasan capítulos largos de la Biblia
 
 // Agrupa las frases desde `from`: [{ text, starts: [{ index, at }] }], donde
@@ -168,6 +169,9 @@ function voiceScore(v) {
   return score;
 }
 
+// Safari en una Mac: RAP lee con la voz del sistema (ver applyVoice)
+export const isMacSafari = isSafari && !isAppleMobile && !isNative;
+
 // Voces en español del navegador, de la más natural a la menos
 export function getSpanishVoices() {
   if (!('speechSynthesis' in window)) return [];
@@ -177,10 +181,11 @@ export function getSpanishVoices() {
 }
 
 // Voz elegida en Ajustes; si no hay (o ya no está), la más natural.
-// En iPhone/iPad, sin voz elegida, no se fija ninguna: así iOS usa la voz
-// predeterminada de Contenido leído, que puede ser una de Siri. Las voces de
-// Siri no salen en getVoices(), y fijar una de la lista sonaba robótica a
-// partir de la segunda lectura (en la primera la lista aún venía vacía).
+// En Safari (iPhone, iPad y Mac), sin voz elegida, no se fija ninguna: así el
+// sistema usa su voz predeterminada para leer, que puede ser una de Siri. Las
+// voces de Siri no salen en getVoices(), y fijar una de la lista sonaba
+// robótica a partir de la segunda lectura (en la primera la lista aún venía
+// vacía).
 function applyVoice(utterance, voiceURI) {
   let preferredURI = voiceURI;
   if (preferredURI === undefined) {
@@ -190,7 +195,7 @@ function applyVoice(utterance, voiceURI) {
       preferredURI = null;
     }
   }
-  if (isAppleMobile && !preferredURI) {
+  if (isSafari && !preferredURI) {
     utterance.lang = 'es-MX';
     return;
   }

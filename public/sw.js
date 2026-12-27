@@ -29,7 +29,8 @@
 // v29: portada sin la cita del mes (1.13.1).
 // v30: versículos de enero, diarios y para memorizar, en español actual (1.13.2).
 // v31: La Biblia en Español Sencillo, segunda versión en el lector (1.14.0).
-const CACHE_NAME = 'rap-app-v31';
+// v32: voz del sistema (Siri) en Safari de Mac (1.14.1).
+const CACHE_NAME = 'rap-app-v32';
 // Caché aparte para las fuentes de Google: no se borra al subir de versión,
 // porque su contenido no cambia y volver a descargarlas es caro.
 const FONT_CACHE = 'rap-fonts-v1';
