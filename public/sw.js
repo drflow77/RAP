@@ -26,7 +26,8 @@
 // v26: versículos en la Reina-Valera 1909, voz de corrido en iPhone y logo animado (1.11.0).
 // v27: un botón por cita del pasaje, versículos resaltados con colores y, en iPhone, la voz del sistema (puede ser Siri) también al repetir (1.12.0).
 // v28: devocional de enero, Finanzas bajo el orden de Dios (1.13.0).
-const CACHE_NAME = 'rap-app-v28';
+// v29: portada sin la cita del mes (1.13.1).
+const CACHE_NAME = 'rap-app-v29';
 // Caché aparte para las fuentes de Google: no se borra al subir de versión,
 // porque su contenido no cambia y volver a descargarlas es caro.
 const FONT_CACHE = 'rap-fonts-v1';

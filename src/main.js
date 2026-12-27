@@ -550,7 +550,6 @@ async function renderApp() {
   if (appState.isWelcomeOpen) {
     const welcomeModalContainer = document.createElement('div');
     renderWelcomeMemoryModal(welcomeModalContainer, {
-      currentDate: appState.currentDate,
       onClose: () => {
         appState.isWelcomeOpen = false;
         bibleHeartbeat = true;

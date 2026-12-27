@@ -3,6 +3,13 @@
 // publicación, y mantén igual package.json y el CACHE_NAME de public/sw.js.
 export const CHANGELOG = [
   {
+    version: '1.13.1',
+    date: '2026-12-26',
+    changes: [
+      'Portada más limpia: la cita del mes ya no se repite al abrir la app; la encuentras en Hoy, donde también la puedes escuchar'
+    ]
+  },
+  {
     version: '1.13.0',
     date: '2026-12-26',
     changes: [

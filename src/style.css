@@ -1899,7 +1899,10 @@ select.settings-row-value {
   background: var(--bg);
   display: flex;
   flex-direction: column;
-  justify-content: flex-end;
+  /* "safe" hace que, si con letra grande el contenido no cabe, se ancle
+     arriba en vez de centrar y recortar por arriba un trozo (el logo) que
+     el scroll ya no puede alcanzar hacia arriba. */
+  justify-content: safe center;
   padding: calc(34px + var(--safe-top)) 26px calc(40px + var(--safe-bottom));
   animation: rise .4s ease both;
   /* El scroll NO va aquí: Android no siempre deja hacer scroll táctil dentro
@@ -1978,72 +1981,6 @@ select.settings-row-value {
   color: var(--ink);
   text-wrap: pretty;
 }
-
-.welcome-card {
-  border-radius: 24px;
-  padding: 20px;
-  background: var(--surf);
-  border: 1px solid var(--line);
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.welcome-card-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-
-.welcome-card-index {
-  font: 700 0.625rem var(--font-sans);
-  letter-spacing: .1em;
-  color: var(--ink3);
-}
-
-.welcome-verse {
-  font: 300 1.1875rem/1.55 var(--font-serif);
-  color: var(--ink);
-  text-wrap: pretty;
-}
-
-.welcome-card-foot {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding-top: 11px;
-  border-top: 1px solid var(--line);
-}
-
-.welcome-card-passage {
-  font: 700 0.6562rem var(--font-sans);
-  letter-spacing: .1em;
-  text-transform: uppercase;
-  color: var(--acc);
-}
-
-.welcome-card-progress {
-  font: 400 0.6875rem var(--font-sans);
-  color: var(--ink3);
-  text-align: right;
-}
-
-.year-dots {
-  display: flex;
-  gap: 4px;
-}
-
-.year-dot {
-  flex: 1;
-  height: 4px;
-  border-radius: 99px;
-  background: var(--line);
-}
-
-.year-dot.done { background: var(--acc); }
-.year-dot.current { background: var(--ink3); }
 
 /* --------------------------------------------------------------------------
    15. Navegación inferior
@@ -3265,14 +3202,10 @@ select.bible-version-chip {
 }
 
 /* ── Portada en pantallas grandes ──
-   En móvil es una columna anclada abajo; en escritorio se centra y crece,
-   para que no quede una tarjeta de teléfono perdida en medio del monitor. */
+   En móvil es una columna centrada a lo alto; en escritorio además crece y
+   centra el texto, para que no se pierda en medio del monitor. */
 @media (min-width: 900px) {
   .welcome-overlay {
-    /* "safe" hace que, si con letra grande el contenido no cabe, se ancle
-       arriba en vez de centrar y recortar por arriba un trozo (el logo) que
-       el scroll ya no puede alcanzar hacia arriba. */
-    justify-content: safe center;
     padding: 56px 40px;
   }
 
@@ -3299,24 +3232,9 @@ select.bible-version-chip {
     margin-top: 10px;
   }
 
-  .welcome-card {
-    width: 100%;
-    padding: 26px 28px;
-    text-align: left;
-  }
-
-  .welcome-verse {
-    font-size: 1.4375rem;
-    line-height: 1.5;
-  }
-
   .cta-btn {
     align-self: center;
     min-width: 300px;
-  }
-
-  .year-dots {
-    justify-content: center;
   }
 }
 

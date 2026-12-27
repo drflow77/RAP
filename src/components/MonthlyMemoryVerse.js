@@ -141,16 +141,6 @@ export function getMemoryVerseForDate(date) {
   return list.filter((v) => v.fromDay <= date.getDate()).pop() || list[0];
 }
 
-export function countMemorized(memorizedMap) {
-  return MONTHLY_MEMORY_VERSES
-    .flatMap((m) => getMemoryVersesForMonth(m.month))
-    .filter((v) => memorizedMap[v.key]).length;
-}
-
-export function isMonthMemorized(memorizedMap, month) {
-  return getMemoryVersesForMonth(month).every((v) => memorizedMap[v.key]);
-}
-
 // Modo práctica: oculta 1 de cada 3 palabras de más de 3 letras.
 function toPracticeText(text) {
   return text
