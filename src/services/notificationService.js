@@ -147,6 +147,12 @@ function speakableConjunctions(text) {
   return text.replace(/(?<![\p{L}\d])Y(?![\p{L}\d])/gu, 'y');
 }
 
+// Las viñetas y las rayas para escribir (la carta compromiso del 31 de enero)
+// son solo para la vista: algunas voces las leen como «viñeta» o «guion bajo».
+function speakableMarks(text) {
+  return text.replace(/[•_]+/g, ' ');
+}
+
 // Calidad de una voz del navegador, para elegir la más natural sin que haya
 // que tocar Ajustes. En iPhone las voces «Mejorada»/«Premium» se descargan en
 // Ajustes > Accesibilidad > Contenido leído. Las voces de broma de Apple
@@ -327,7 +333,7 @@ export const notificationService = {
     this.stopSpeaking();
     reading = {
       key,
-      sentences: splitSentences(speakableConjunctions(speakableReferences(text))),
+      sentences: splitSentences(speakableConjunctions(speakableReferences(speakableMarks(text)))),
       index: 0,
       state: 'playing',
       onEnd

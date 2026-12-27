@@ -3,6 +3,14 @@
 // publicación, y mantén igual package.json y el CACHE_NAME de public/sw.js.
 export const CHANGELOG = [
   {
+    version: '1.13.0',
+    date: '2026-12-26',
+    changes: [
+      'Devocional de enero completo: «Finanzas bajo el orden de Dios», 31 días; el último trae una carta compromiso para copiar y firmar',
+      'Dos citas para memorizar en enero: Proverbios 3:9-10 y, desde el día 15, Lucas 16:10'
+    ]
+  },
+  {
     version: '1.12.0',
     date: '2026-12-14',
     changes: [

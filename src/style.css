@@ -699,6 +699,7 @@ button:active {
 }
 
 .reflection-body,
+.declaration-text,
 .write-text,
 .prayer-text {
   white-space: pre-line;

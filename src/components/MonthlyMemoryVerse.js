@@ -7,9 +7,18 @@ export const MONTHLY_MEMORY_VERSES = [
   {
     month: 1,
     monthName: "Enero",
-    theme: "Fe y Visión",
-    passage: "Jeremías 29:11",
-    verse: "Porque yo sé los pensamientos que tengo acerca de vosotros, dice el Señor, pensamientos de paz, y no de mal, para daros el fin que esperáis."
+    theme: "Finanzas bajo el orden de Dios",
+    verses: [
+      {
+        passage: "Proverbios 3:9-10",
+        verse: "Honra al Señor de tu sustancia, y de las primicias de todos tus frutos; y serán llenas tus trojes con abundancia."
+      },
+      {
+        fromDay: 15,
+        passage: "Lucas 16:10",
+        verse: "El que es fiel en lo muy poco, también en lo más es fiel."
+      }
+    ]
   },
   {
     month: 2,
