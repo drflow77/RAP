@@ -34,7 +34,7 @@ export const LEGAL = {
       },
       {
         h: 'Contenido',
-        p: ['Los devocionales se comparten con fines de edificación, sin costo. La Biblia completa de la app es la Reina-Valera 1909, de dominio público, con su texto original. Los versículos de los devocionales y los versículos para memorizar son de la Reina-Valera 1909, con «Señor» donde dice «Jehová», o de La Biblia en Español Sencillo (AudioBiblia.org, Irma Flores), también de dominio público. El diseño, el código y los textos propios de la aplicación pertenecen a Medicode Solutions.']
+        p: ['Los devocionales se comparten con fines de edificación, sin costo. La app incluye dos Biblias completas, ambas de dominio público: la Reina-Valera 1909, con su texto original, y La Biblia en Español Sencillo (AudioBiblia.org, Irma Flores). De ellas se toman los versículos de los devocionales y los versículos para memorizar; en los de la Reina-Valera 1909 se puso «Señor» donde dice «Jehová». El diseño, el código y los textos propios de la aplicación pertenecen a Medicode Solutions.']
       },
       {
         h: 'Enlaces externos',

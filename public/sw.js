@@ -28,10 +28,16 @@
 // v28: devocional de enero, Finanzas bajo el orden de Dios (1.13.0).
 // v29: portada sin la cita del mes (1.13.1).
 // v30: versículos de enero, diarios y para memorizar, en español actual (1.13.2).
-const CACHE_NAME = 'rap-app-v30';
+// v31: La Biblia en Español Sencillo, segunda versión en el lector (1.14.0).
+const CACHE_NAME = 'rap-app-v31';
 // Caché aparte para las fuentes de Google: no se borra al subir de versión,
 // porque su contenido no cambia y volver a descargarlas es caro.
 const FONT_CACHE = 'rap-fonts-v1';
+// La 1909 se guarda al instalar. Las demás versiones de la Biblia (1.2 MB cada
+// una) se bajan solo cuando alguien las elige, y van en una caché aparte para
+// no volver a descargarlas con cada actualización. Si se corrige su texto,
+// subir este número.
+const BIBLE_CACHE = 'rap-biblias-v1';
 
 // Rutas relativas al propio sw.js: funcionan igual en la raíz ('/') que en
 // una subcarpeta como GitHub Pages ('/RAP/').
@@ -82,7 +88,7 @@ self.addEventListener('activate', (event) => {
     caches.keys()
       .then((keys) => Promise.all(
         keys
-          .filter((key) => key !== CACHE_NAME && key !== FONT_CACHE)
+          .filter((key) => key !== CACHE_NAME && key !== FONT_CACHE && key !== BIBLE_CACHE)
           .map((key) => caches.delete(key))
       ))
       .then(() => self.clients.claim())
@@ -155,6 +161,19 @@ self.addEventListener('fetch', (event) => {
   // Devocionales: se sirven al instante y se refrescan por detrás.
   if (url.pathname.endsWith('/data/devotionals.json') || url.pathname.endsWith('/data/reading-plan.json')) {
     event.respondWith(staleWhileRevalidate(request, CACHE_NAME));
+    return;
+  }
+
+  // Biblias que no vienen de instalación: caché primero, en su propia caché.
+  if (url.pathname.includes('/data/biblia/') && !url.pathname.endsWith('/rv1909.json')) {
+    event.respondWith(
+      caches.open(BIBLE_CACHE).then((cache) =>
+        cache.match(request, MATCH_OPTS).then((cached) => cached || fetch(request).then((res) => {
+          if (res && res.status === 200) cache.put(request, res.clone());
+          return res;
+        }))
+      )
+    );
     return;
   }
 

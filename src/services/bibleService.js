@@ -13,6 +13,14 @@ export const BIBLE_VERSIONS = [
     short: 'RV1909',
     file: 'data/biblia/rv1909.json',
     license: 'Dominio público'
+  },
+  {
+    // Traducción de AudioBiblia.org (Irma Flores), en español actual
+    id: 'spabes',
+    name: 'La Biblia en Español Sencillo',
+    short: 'Español Sencillo',
+    file: 'data/biblia/spabes.json',
+    license: 'AudioBiblia.org · Dominio público'
   }
 ];
 

@@ -8,7 +8,8 @@ PWA de oración diaria en español basada en el método **RAP**: **R**elación (
 ## Qué incluye
 
 - **365 devocionales**, uno por día del año, con versículo, reflexión y declaración.
-- **Biblia completa** (Reina-Valera 1909, dominio público) sin conexión: libros y capítulos,
+- **Biblia completa** en dos versiones de dominio público (Reina-Valera 1909 y La Biblia en Español
+  Sencillo) sin conexión: libros y capítulos,
   búsqueda por cita o por palabra, versículos guardados y enlaces para comparar en RV60, NVI y NTV.
 - **Método RAP** en tres pasos, con contactos frecuentes y marca de "ya oré".
 - **12 versículos para memorizar** (uno por mes) con modo práctica.
@@ -40,6 +41,12 @@ El texto vive en `public/data/biblia/<versión>.json` y se genera con
 `node scripts/build-bible.js ruta/a/SpaRV.json` a partir de la Reina-Valera 1909 de
 [scrollmapper/bible_databases](https://github.com/scrollmapper/bible_databases)
 (`formats/json/SpaRV.json`). El script moderniza la ortografía de 1909 ("á" → "a", "fué" → "fue").
+
+La Biblia en Español Sencillo (AudioBiblia.org, Irma Flores; dominio público) se genera con
+`node scripts/build-bible-usfm.js ruta/a/carpeta` a partir de los USFM de
+[eBible.org](https://ebible.org/find/details.php?id=spabes). En la web se descarga solo cuando
+alguien la elige y queda en su propia caché (`BIBLE_CACHE` en `public/sw.js`): si se corrige el
+texto, hay que subir el número de esa caché. En las apps nativas va dentro del paquete.
 
 Para agregar otra versión (por ejemplo RV1960 o NTV, **solo con licencia** de sus dueños):
 deja su JSON con el mismo formato en `public/data/biblia/` y súmala a `BIBLE_VERSIONS` en

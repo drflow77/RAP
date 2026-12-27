@@ -3,6 +3,15 @@
 // publicación, y mantén igual package.json y el CACHE_NAME de public/sw.js.
 export const CHANGELOG = [
   {
+    version: '1.14.0',
+    date: '2026-12-27',
+    changes: [
+      'Biblia: ahora puedes elegir entre la Reina-Valera 1909 y La Biblia en Español Sencillo, completa y en español actual; el selector «Versión» está al inicio de la Biblia y en cada capítulo',
+      'Tus versículos guardados y resaltados se conservan al cambiar de versión',
+      'Versión web: la segunda Biblia se descarga solo si la eliges (con internet, una sola vez) y después funciona sin conexión'
+    ]
+  },
+  {
     version: '1.13.2',
     date: '2026-12-27',
     changes: [

@@ -2227,10 +2227,54 @@ select.settings-row-value {
   letter-spacing: .08em;
 }
 
-select.bible-version-chip {
+/* Selector de versión: a todo el ancho y alto para el dedo, con el nombre
+   completo de cada Biblia (muchos usuarios ya no ven bien). */
+.bible-version-pick {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 0 16px;
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  background: var(--surf);
+  color: var(--ink3);
+}
+
+.bible-version-pick:focus-within { border-color: var(--acc); }
+
+.bible-version-label {
+  flex: none;
+  font: 600 0.75rem var(--font-sans);
+}
+
+.bible-version-pick select {
+  flex: 1;
+  min-width: 0;
+  min-height: 48px;
+  padding: 0 24px 0 0;
+  margin-right: -24px;
   appearance: none;
   -webkit-appearance: none;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--acc);
+  font: 700 0.875rem var(--font-sans);
+  text-overflow: ellipsis;
   cursor: pointer;
+}
+
+.bible-version-pick option {
+  background: var(--bg);
+  color: var(--ink);
+}
+
+.bible-version-pick svg {
+  flex: none;
+  transform: rotate(90deg);
+  pointer-events: none;
 }
 
 /* Quita la X nativa del buscador en iOS/Chrome, que choca con el diseño */

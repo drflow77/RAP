@@ -184,17 +184,22 @@ function versionBadge() {
     return `<span class="bible-version-chip">${esc(v.short)}</span>`;
   }
   return `
-    <select class="bible-version-chip" id="bible-version" aria-label="Versión de la Biblia">
-      ${BIBLE_VERSIONS.map((o) => `<option value="${esc(o.id)}" ${o.id === v.id ? 'selected' : ''}>${esc(o.short)}</option>`).join('')}
-    </select>
+    <label class="bible-version-pick">
+      <span class="bible-version-label">Versión</span>
+      <select id="bible-version" aria-label="Versión de la Biblia">
+        ${BIBLE_VERSIONS.map((o) => `<option value="${esc(o.id)}" ${o.id === v.id ? 'selected' : ''}>${esc(o.name)}</option>`).join('')}
+      </select>
+      ${icons.chevronRight}
+    </label>
   `;
 }
 
 function bindVersionSelect() {
   root.querySelector('#bible-version')?.addEventListener('change', (e) => {
+    stopBibleAudio();
     storage.saveBibleState({ version: e.target.value });
     data = null;
-    renderBible(root);
+    renderBible(root, { plan: readingPlan });
   });
 }
 
@@ -202,14 +207,23 @@ function draw() {
   if (!root) return;
 
   if (loadError || !data) {
+    // Sin internet no se puede bajar una versión recién elegida; la primera
+    // viene con la app, así que siempre se puede volver a ella.
+    const base = BIBLE_VERSIONS[0];
+    const canGoBack = getVersion(storage.getBibleState().version).id !== base.id;
     root.innerHTML = `
       <div class="empty-state view-enter">
         <p>No se pudo abrir la Biblia.</p>
         <p>Revisa tu conexión la primera vez; después queda guardada en el teléfono.</p>
         <button class="ghost-btn accent bible-retry" id="bible-retry">Intentar de nuevo</button>
+        ${canGoBack ? `<button class="ghost-btn bible-retry" id="bible-base">Leer en ${esc(base.name)}</button>` : ''}
       </div>
     `;
-    root.querySelector('#bible-retry')?.addEventListener('click', () => renderBible(root));
+    root.querySelector('#bible-base')?.addEventListener('click', () => {
+      storage.saveBibleState({ version: base.id });
+      renderBible(root, { plan: readingPlan });
+    });
+    root.querySelector('#bible-retry')?.addEventListener('click', () => renderBible(root, { plan: readingPlan }));
     return;
   }
 
@@ -231,11 +245,11 @@ function drawHome() {
       <div class="screen-head bible-head">
         <div>
           <h2 class="screen-title">Biblia</h2>
-          <p class="section-subtitle">${esc(getVersion(state.version).name)}</p>
           <p class="bible-offline" id="bible-offline" hidden></p>
         </div>
-        ${versionBadge()}
       </div>
+
+      ${versionBadge()}
 
       <form class="search-box" id="bible-search-form" role="search">
         ${icons.search}
@@ -412,9 +426,10 @@ function drawReader() {
   root.innerHTML = `
     <div class="stack-14 view-enter">
       ${backBar(
-        `<button class="bible-bar-ref" id="bible-pick-chapter">${esc(book.name)} ${ui.chapter} ${icons.chevronRight}</button>`,
-        `<span class="bible-version-chip">${esc(version.short)}</span>`
+        `<button class="bible-bar-ref" id="bible-pick-chapter">${esc(book.name)} ${ui.chapter} ${icons.chevronRight}</button>`
       )}
+
+      ${versionBadge()}
 
       <div class="audio-controls bible-audio">
         <button id="bible-audio-listen" class="audio-btn ${audioState === 'playing' ? 'active' : ''}">
@@ -501,6 +516,7 @@ function drawReader() {
   });
 
   bindSelectionBar();
+  bindVersionSelect();
 
   // Llevar la vista al versículo citado y resaltarlo un momento
   if (ui.focusVerses?.length) {
@@ -752,7 +768,7 @@ function drawSaved() {
         <div class="bible-result saved-item">
           <button class="bible-saved-open" data-i="${i}">
             <span class="bible-result-ref">${esc(formatReference(s.book, s.chapter, [s.verse]))}</span>
-            <span class="bible-result-text">${esc(getChapter(data, s.book, s.chapter)[s.verse - 1] || '')}</span>
+            <span class="bible-result-text">${esc(getChapter(data, s.book, s.chapter)[s.verse - 1] || 'En esta versión, este versículo lleva otro número.')}</span>
           </button>
           <button class="ghost-btn" data-remove="${i}" aria-label="Quitar de guardados">${icons.trash}</button>
         </div>
