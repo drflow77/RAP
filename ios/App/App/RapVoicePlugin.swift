@@ -177,6 +177,18 @@ public class RapVoicePlugin: CAPPlugin, CAPBridgedPlugin, AVSpeechSynthesizerDel
         }
     }
 
+    // Y por qué letra de la frase va, para continuar en la misma palabra
+    public func speechSynthesizer(
+        _ synthesizer: AVSpeechSynthesizer,
+        willSpeakRangeOfSpeechString characterRange: NSRange,
+        utterance: AVSpeechUtterance
+    ) {
+        DispatchQueue.main.async {
+            guard synthesizer === self.synthesizer, self.isCurrent(utterance) else { return }
+            self.notifyListeners("progress", data: ["index": self.position, "at": characterRange.location])
+        }
+    }
+
     public func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didFinish utterance: AVSpeechUtterance) {
         DispatchQueue.main.async {
             guard synthesizer === self.synthesizer, self.isCurrent(utterance) else { return }

@@ -59,13 +59,13 @@ public class RapVoicePlugin extends Plugin implements TextToSpeech.OnInitListene
         tts.setOnUtteranceProgressListener(new UtteranceProgressListener() {
             @Override
             public void onStart(String utteranceId) {
-                // Avisa a JS qué frase va leyendo, para poder continuar ahí tras una pausa
-                String[] parts = utteranceId.split(":");
-                if (parts.length == 2 && parts[0].equals(String.valueOf(run))) {
-                    JSObject data = new JSObject();
-                    data.put("index", Integer.parseInt(parts[1]));
-                    notifyListeners("progress", data);
-                }
+                notifyProgress(utteranceId, null);
+            }
+
+            // Desde Android 8, y solo con algunas voces: por qué palabra va
+            @Override
+            public void onRangeStart(String utteranceId, int start, int end, int frame) {
+                notifyProgress(utteranceId, start);
             }
 
             @Override
@@ -78,6 +78,17 @@ public class RapVoicePlugin extends Plugin implements TextToSpeech.OnInitListene
                 if (utteranceId.startsWith(run + ":")) finish(false);
             }
         });
+    }
+
+    // Avisa a JS qué frase va leyendo, y por qué letra si se sabe, para poder
+    // continuar ahí tras una pausa
+    private void notifyProgress(String utteranceId, Integer at) {
+        String[] parts = utteranceId.split(":");
+        if (parts.length != 2 || !parts[0].equals(String.valueOf(run))) return;
+        JSObject data = new JSObject();
+        data.put("index", Integer.parseInt(parts[1]));
+        if (at != null) data.put("at", at.intValue());
+        notifyListeners("progress", data);
     }
 
     @Override

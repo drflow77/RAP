@@ -3,6 +3,14 @@
 // publicación, y mantén igual package.json y el CACHE_NAME de public/sw.js.
 export const CHANGELOG = [
   {
+    version: '1.14.2',
+    date: '2026-12-27',
+    changes: [
+      'Corregido: al pausar la lectura y tocar «Continuar», volvía a empezar; ahora sigue donde se quedó, también a la mitad de un versículo largo',
+      'Corregido: en Android la voz leía «Por tanto, id» como si fueran las letras en inglés («ay di»); ahora lo dice bien'
+    ]
+  },
+  {
     version: '1.14.1',
     date: '2026-12-27',
     changes: [

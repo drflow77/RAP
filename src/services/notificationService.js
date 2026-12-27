@@ -11,10 +11,69 @@ const RapVoice = registerPlugin('RapVoice');
 
 // La lectura va frase por frase para poder pausarla y continuar donde se
 // quedó (el navegador y Android solo saben detenerse, no pausar). `reading`
-// guarda las frases y por cuál va; `run` invalida los avisos de una lectura
-// que ya se detuvo o pausó.
-let reading = null; // { key, sentences, index, state: 'playing' | 'paused', onEnd }
+// guarda las frases y por dónde va: la frase `index` y la letra `at` dentro de
+// ella. `run` invalida los avisos de una lectura que ya se detuvo o pausó.
+let reading = null; // { key, sentences, index, at, mark, exact, until, state: 'playing' | 'paused', onEnd }
 let run = 0;
+
+// Para calcular por dónde va cuando no hay avisos de palabra: letras por
+// segundo, lo que dura el silencio entre frases y un margen, estos dos también
+// en letras. Medido con Paulina (15 por segundo); con menos, al continuar
+// repite un poco en vez de saltarse algo.
+const CHARS_PER_SECOND = 13;
+const SENTENCE_GAP = 6;
+const MARGIN = 12;
+
+// Un aviso de la voz: va en la letra `at` de la frase `index`. `exact` dice si
+// es un aviso de palabra; si no, desde ahí se cuenta el tiempo, sin pasar de
+// la frase `until` (la última que puede empezar sin que llegue otro aviso).
+function markPlace(index, at, { exact = false, until = index } = {}) {
+  Object.assign(reading, { index, at, exact, until, mark: performance.now() });
+}
+
+function currentPlace() {
+  const { sentences, until, exact, mark } = reading;
+  let { index, at } = reading;
+  const elapsed = Math.max(0, performance.now() - mark) / 1000;
+  // Entre palabra y palabra no pasan 3 segundos: si pasaron, dejó de avisar
+  if (!exact || elapsed > 3) {
+    const read = elapsed * CHARS_PER_SECOND - MARGIN;
+    at += Math.max(0, read);
+    while (index < until && at > sentences[index].length) {
+      at -= sentences[index].length + 1 + SENTENCE_GAP;
+      index++;
+    }
+  }
+  return { index, at: Math.min(Math.max(0, Math.floor(at)), sentences[index].length) };
+}
+
+// Para continuar se retrocede al inicio de lo que se estaba diciendo (después
+// de una coma, punto y coma o dos puntos), o unas palabras si está muy lejos.
+// Los signos del final no cuentan: tras «dijo a la mujer: “» no quedaría texto.
+function phraseStart(sentence, at) {
+  const before = sentence.slice(0, at).replace(/[^\p{L}\d]+$/u, '');
+  let start = before.match(/^.*[,;:—]\s+/s)?.[0].length ?? 0;
+  if (at - start > 90) start = before.lastIndexOf(' ', at - 40) + 1;
+  return start < 15 ? 0 : start;
+}
+
+function keepPlace() {
+  const { index, at } = currentPlace();
+  Object.assign(reading, { index, at: phraseStart(reading.sentences[index], at) });
+}
+
+// Con la pantalla bloqueada el navegador puede callarse: ese tiempo no cuenta
+document.addEventListener('visibilitychange', () => {
+  if (reading?.state !== 'playing') return;
+  if (document.hidden) Object.assign(reading, currentPlace(), { mark: Infinity });
+  else if (reading.mark === Infinity) reading.mark = performance.now();
+});
+
+// Lo que falta por leer desde la frase `index`, letra `at`
+function remaining(index, at) {
+  const [first, ...rest] = reading.sentences.slice(index);
+  return [first.slice(at), ...rest];
+}
 
 function splitSentences(text) {
   // Sin letras ni números (una comilla suelta) no hay nada que leer
@@ -23,15 +82,17 @@ function splitSentences(text) {
 
 const devotionalKey = (d) => `${d.title}|${d.passage}`;
 
-// Android avisa qué frase empieza a leer (RapVoicePlugin.java), relativa a
-// la primera que se le mandó.
+// La app nativa avisa qué frase empieza a leer, relativa a la primera que se
+// le mandó, y también por qué letra va (`at`) si la voz lo permite.
 let nativeBase = 0;
+let nativeSkip = 0; // letras de la primera frase que ya se habían leído
 let progressListening = false;
 function listenNativeProgress() {
   if (progressListening) return;
   progressListening = true;
-  RapVoice.addListener('progress', ({ index }) => {
-    if (reading?.state === 'playing') reading.index = nativeBase + index;
+  RapVoice.addListener('progress', ({ index, at }) => {
+    if (reading?.state !== 'playing') return;
+    markPlace(nativeBase + index, (index === 0 ? nativeSkip : 0) + (at ?? 0), { exact: at !== undefined });
   }).catch(() => {});
 }
 
@@ -41,15 +102,18 @@ function finishReading() {
   onEnd?.();
 }
 
-async function playNative(from) {
+async function playNative(from, at = 0) {
   const current = ++run;
   nativeBase = from;
+  nativeSkip = at;
+  markPlace(from, at, { until: reading.sentences.length - 1 });
   listenNativeProgress();
   try {
-    const result = await RapVoice.speak({ texts: reading.sentences.slice(from), rate: 0.95, pitch: 1.0 });
+    const result = await RapVoice.speak({ texts: remaining(from, at), rate: 0.95, pitch: 1.0 });
     if (current !== run || !reading) return;
     // Una llamada u otra app tomó el audio: queda en pausa para continuar
     if (result && result.completed === false) {
+      keepPlace();
       reading.state = 'paused';
       reading.onEnd?.();
     } else {
@@ -77,38 +141,51 @@ const isSafari = /Apple/.test(navigator.vendor);
 const isAppleMobile = isSafari && navigator.maxTouchPoints > 1;
 const MAX_BLOCK = 4000; // solo lo pasan capítulos largos de la Biblia
 
-// Agrupa las frases desde `from`: [{ text, starts: [{ index, at }] }], donde
-// `at` es la posición de cada frase dentro del texto del bloque.
-function speechBlocks(sentences, from) {
+// Agrupa las frases desde `from`: [{ text, starts: [{ index, pos, skip }] }],
+// donde `pos` es la posición de cada frase dentro del texto del bloque y `skip`
+// las letras que ya se habían leído de ella (solo en la primera).
+function speechBlocks(from, at) {
   const blocks = [];
-  for (let i = from; i < sentences.length; i++) {
+  remaining(from, at).forEach((sentence, i) => {
     const last = blocks[blocks.length - 1];
-    if (isAppleMobile && last && last.text.length + sentences[i].length < MAX_BLOCK) {
-      last.starts.push({ index: i, at: last.text.length + 1 });
-      last.text += ` ${sentences[i]}`;
+    const start = { index: from + i, pos: 0, skip: i === 0 ? at : 0 };
+    if (isAppleMobile && last && last.text.length + sentence.length < MAX_BLOCK) {
+      last.starts.push({ ...start, pos: last.text.length + 1 });
+      last.text += ` ${sentence}`;
     } else {
-      blocks.push({ text: sentences[i], starts: [{ index: i, at: 0 }] });
+      blocks.push({ text: sentence, starts: [start] });
     }
-  }
+  });
   return blocks;
 }
 
-function playWeb(from) {
+// Safari borra de la memoria las frases que nadie guarda, aunque las siga
+// leyendo, y con ellas se pierden sus avisos (por dónde va y cuándo termina).
+let speaking = [];
+
+function playWeb(from, at = 0) {
   const current = ++run;
   const synth = window.speechSynthesis;
   synth.cancel();
-  const blocks = speechBlocks(reading.sentences, from);
-  blocks.forEach(({ text, starts }, b) => {
-    const u = new SpeechSynthesisUtterance(text);
+  markPlace(from, at, { until: reading.sentences.length - 1 });
+  const blocks = speechBlocks(from, at);
+  speaking = blocks.map(({ text }) => new SpeechSynthesisUtterance(text));
+  blocks.forEach(({ starts }, b) => {
+    const u = speaking[b];
     u.rate = 0.95;
     u.pitch = 1.0;
     applyVoice(u);
-    const markProgress = (charIndex) => {
+    // No todas las voces avisan palabra por palabra (onboundary); sin esos
+    // avisos cuenta el tiempo desde que empezó el bloque.
+    u.onstart = () => {
       if (current !== run || !reading) return;
-      for (const { index, at } of starts) if (at <= charIndex) reading.index = index;
+      markPlace(starts[0].index, starts[0].skip, { until: starts[starts.length - 1].index });
     };
-    u.onstart = () => markProgress(0);
-    u.onboundary = (e) => markProgress(e.charIndex);
+    u.onboundary = (e) => {
+      if (current !== run || !reading) return;
+      const { index, pos, skip } = starts.findLast((s) => s.pos <= e.charIndex) || starts[0];
+      markPlace(index, e.charIndex - pos + skip, { exact: true, until: starts[starts.length - 1].index });
+    };
     if (b === blocks.length - 1) {
       u.onend = () => {
         if (current === run) finishReading();
@@ -123,6 +200,7 @@ function playWeb(from) {
 
 function halt() {
   run++;
+  speaking = [];
   if (isNative) RapVoice.stop().catch(() => {});
   else if ('speechSynthesis' in window) window.speechSynthesis.cancel();
 }
@@ -146,6 +224,12 @@ function speakableReferences(text) {
 // Algunas voces leen la «Y» mayúscula suelta como letra («i griega»).
 function speakableConjunctions(text) {
   return text.replace(/(?<![\p{L}\d])Y(?![\p{L}\d])/gu, 'y');
+}
+
+// Las voces de Android leen «id» (de ir: «Por tanto, id») como la sigla en
+// inglés, «ay di». Con acento la leen bien, y las del iPhone suenan igual.
+function speakableGo(text) {
+  return text.replace(/(?<![\p{L}\d])([Ii])d(?![\p{L}\d])/gu, (_, i) => (i === 'I' ? 'Íd' : 'íd'));
 }
 
 // Las viñetas y las rayas para escribir (la carta compromiso del 31 de enero)
@@ -338,8 +422,9 @@ export const notificationService = {
     this.stopSpeaking();
     reading = {
       key,
-      sentences: splitSentences(speakableConjunctions(speakableReferences(speakableMarks(text)))),
+      sentences: splitSentences(speakableGo(speakableConjunctions(speakableReferences(speakableMarks(text))))),
       index: 0,
+      at: 0,
       state: 'playing',
       onEnd
     };
@@ -348,9 +433,10 @@ export const notificationService = {
     return true;
   },
 
-  // Pausa guardando la frase en curso; resumeSpeaking la vuelve a empezar
+  // Pausa guardando por dónde va; resumeSpeaking continúa desde ahí
   pauseSpeaking() {
     if (reading?.state !== 'playing') return;
+    keepPlace();
     reading.state = 'paused';
     halt();
   },
@@ -359,8 +445,8 @@ export const notificationService = {
     if (reading?.state !== 'paused') return;
     reading.state = 'playing';
     if (onEnd) reading.onEnd = onEnd;
-    if (isNative) playNative(reading.index);
-    else playWeb(reading.index);
+    if (isNative) playNative(reading.index, reading.at);
+    else playWeb(reading.index, reading.at);
   },
 
   // 'playing' | 'paused' | 'idle' para el devocional (o la clave de speakText) dado
