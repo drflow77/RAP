@@ -3,6 +3,13 @@
 // publicación, y mantén igual package.json y el CACHE_NAME de public/sw.js.
 export const CHANGELOG = [
   {
+    version: '1.13.2',
+    date: '2026-12-27',
+    changes: [
+      'Los versículos de enero, los de cada día y los de memorizar, ahora están en español actual, más fáciles de entender y de escuchar (La Biblia en Español Sencillo)'
+    ]
+  },
+  {
     version: '1.13.1',
     date: '2026-12-26',
     changes: [

@@ -8,15 +8,16 @@ export const MONTHLY_MEMORY_VERSES = [
     month: 1,
     monthName: "Enero",
     theme: "Finanzas bajo el orden de Dios",
+    // La Biblia en Español Sencillo (dominio público, ebible.org/spabes)
     verses: [
       {
         passage: "Proverbios 3:9-10",
-        verse: "Honra al Señor de tu sustancia, y de las primicias de todos tus frutos; y serán llenas tus trojes con abundancia."
+        verse: "Honra al Señor con tus riquezas y con los primeros frutos de todas tus cosechas. Así tus graneros se llenarán de grano."
       },
       {
         fromDay: 15,
         passage: "Lucas 16:10",
-        verse: "El que es fiel en lo muy poco, también en lo más es fiel."
+        verse: "El que es fiel en lo muy poco, también es fiel en lo mucho."
       }
     ]
   },
