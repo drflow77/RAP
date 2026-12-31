@@ -1,0 +1,190 @@
+/* ==========================================================================
+   RAP · Prueba de Liquid Glass (rama liquid-glass)
+   El vidrio va solo en los controles: pasos R·A·P, Escuchar, el botón
+   principal y la barra inferior. Las tarjetas y el texto siguen sólidos.
+   Se carga después de style.css y no cambia nada de él: para quitar la
+   prueba basta con borrar este archivo y su <link> en index.html.
+   Si el teléfono pide menos transparencia o más contraste, o el navegador
+   no tiene desenfoque, los controles vuelven a verse sólidos.
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. Tokens del vidrio por tema
+   -------------------------------------------------------------------------- */
+:root {
+  /* Temas oscuros (bosque, azul, negro, navidad): vidrio ahumado */
+  --lg-base: 22, 30, 27;
+  --lg-alpha: .46;
+  --lg-edge: rgba(255, 255, 255, .22);
+  --lg-blur: 16px;
+  --lg-tint: 86%;
+  /* Tinte de los botones de color; en temas claros se oscurece un poco para
+     que la letra blanca conserve el contraste encima del vidrio */
+  --lg-acc: var(--acc);
+  --lg-play: var(--play);
+  --lg-shadow: 0 10px 26px rgba(0, 0, 0, .28);
+}
+
+[data-theme="marfil"],
+[data-theme="lavanda"],
+[data-theme="rosa"] {
+  --lg-base: 255, 255, 255;
+  --lg-alpha: .56;
+  --lg-edge: rgba(255, 255, 255, .78);
+  --lg-play: #17704A;
+  --lg-shadow: 0 10px 26px rgba(20, 26, 22, .14);
+}
+
+/* El rosa del tema no llega a 4.5:1 con letra clara; uno más profundo sí */
+[data-theme="rosa"] {
+  --lg-acc: #A8406A;
+}
+
+/* --------------------------------------------------------------------------
+   2. Material de vidrio: fondo translúcido, desenfoque, borde y brillo
+   -------------------------------------------------------------------------- */
+.rap-steps-bar,
+.audio-btn,
+.cta-btn,
+.bottom-nav {
+  isolation: isolate;
+  background: rgba(var(--lg-base), var(--lg-alpha));
+  -webkit-backdrop-filter: blur(var(--lg-blur)) saturate(180%);
+  backdrop-filter: blur(var(--lg-blur)) saturate(180%);
+  border: 1px solid var(--lg-edge);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .55),
+    inset 0 -1px 1px rgba(0, 0, 0, .14),
+    var(--lg-shadow);
+}
+
+/* La barra inferior ya es fixed; los demás necesitan posición para el brillo */
+.rap-steps-bar,
+.audio-btn,
+.cta-btn {
+  position: relative;
+}
+
+/* Brillo especular: luz arriba a la izquierda y un reflejo suave abajo */
+.rap-steps-bar::before,
+.audio-btn::before,
+.cta-btn::before,
+.bottom-nav::before {
+  content: '';
+  position: absolute;
+  inset: 1px;
+  border-radius: inherit;
+  background: linear-gradient(165deg,
+    rgba(255, 255, 255, .45),
+    rgba(255, 255, 255, 0) 40%,
+    rgba(255, 255, 255, 0) 75%,
+    rgba(255, 255, 255, .16));
+  pointer-events: none;
+  z-index: -1;
+}
+
+/* --------------------------------------------------------------------------
+   3. Cada control
+   -------------------------------------------------------------------------- */
+
+/* Pasos R · A · P: cápsula con el paso activo como burbuja teñida */
+.rap-steps-bar {
+  border-radius: 999px;
+}
+
+.step-indicator {
+  border-radius: 999px;
+}
+
+.step-indicator.active {
+  background: color-mix(in srgb, var(--acc) 30%, transparent);
+  color: var(--ink);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35);
+}
+
+/* Escuchar devocional: vidrio teñido de verde */
+.audio-btn {
+  background: color-mix(in srgb, var(--lg-play) var(--lg-tint), transparent);
+  border-color: var(--lg-edge);
+}
+
+.audio-btn.active {
+  background: color-mix(in srgb, var(--lg-play) 18%, rgba(var(--lg-base), var(--lg-alpha)));
+  color: var(--ink);
+}
+
+/* Botón principal: cápsula teñida con el color del tema */
+.cta-btn {
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--lg-acc) var(--lg-tint), transparent);
+  border: 1px solid var(--lg-edge);
+}
+
+.cta-btn.completed {
+  background: color-mix(in srgb, var(--ok) var(--lg-tint), transparent);
+}
+
+/* Barra inferior: flota separada del borde y deja ver lo que pasa detrás */
+.bottom-nav {
+  bottom: max(10px, var(--safe-bottom));
+  width: calc(100% - 24px);
+  max-width: 456px;
+  border-radius: 999px;
+  padding: 8px 6px 9px;
+}
+
+/* Biblia al centro: menos elevada y con aro de vidrio en vez del halo azul */
+.nav-center .nav-center-img {
+  width: 48px;
+  height: 48px;
+  margin-top: -20px;
+  border: 2px solid var(--lg-edge);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, .30), inset 0 1px 0 rgba(255, 255, 255, .5);
+}
+
+.nav-center.active .nav-center-img {
+  box-shadow: 0 0 0 2px var(--acc), 0 6px 16px rgba(0, 0, 0, .30);
+}
+
+/* --------------------------------------------------------------------------
+   4. Respaldo sólido: menos transparencia, más contraste o sin desenfoque
+   -------------------------------------------------------------------------- */
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .rap-steps-bar,
+  .bottom-nav {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background: var(--surf);
+    border-color: var(--line);
+  }
+
+  .bottom-nav {
+    background: var(--bg);
+  }
+
+  .audio-btn,
+  .cta-btn {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    border-color: transparent;
+  }
+
+  .audio-btn { background: var(--play); }
+  .audio-btn.active { background: var(--playSoft); color: var(--play); }
+  .cta-btn { background: var(--acc); }
+  .cta-btn.completed { background: var(--ok); }
+
+  .rap-steps-bar::before,
+  .audio-btn::before,
+  .cta-btn::before,
+  .bottom-nav::before {
+    display: none;
+  }
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .rap-steps-bar,
+  .bottom-nav {
+    background: rgba(var(--lg-base), .94);
+  }
+}
