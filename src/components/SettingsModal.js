@@ -1,13 +1,13 @@
 // SettingsModal Component — hoja inferior: color de la app, nombre, recordatorio, voz, datos, acerca de
 import { storage } from '../state/storage.js';
 import { notificationService, getSpanishVoices, isMacSafari } from '../services/notificationService.js';
-import { isNative } from '../platform.js';
+import { isNative, isNativeIOS } from '../platform.js';
 import { THEMES, normalizeTheme, TEXT_SCALES, normalizeTextScale, applyTextScale } from '../state/themes.js';
 import { icons } from './icons.js';
 import { esc } from './escape.js';
 import { CHANGELOG, APP_VERSION } from '../changelog.js';
 import { LEGAL } from '../legal.js';
-import { ABOUT_QUOTE, LINKS, SHARE_TEXT } from '../about.js';
+import { ABOUT_QUOTE, LINKS, SHARE_TEXT, SHARE_TEXT_IOS } from '../about.js';
 import { QR } from '../qrCodes.js';
 import { Share } from '@capacitor/share';
 
@@ -68,27 +68,31 @@ function renderLegalSheet(container, key, props) {
 
 // Compartir RAP: código QR para escanear con otro teléfono y botón de compartir.
 // En iPhone no hay Play Store, así que su QR lleva a la versión web (se instala
-// desde Safari); en Android se muestra primero Google Play.
+// desde Safari); en Android se muestra primero Google Play. La app nativa de
+// iPhone solo muestra el App Store, sin pestañas.
 const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent)
   || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 
 function renderShareSheet(container, props) {
-  const options = [
+  const options = isNativeIOS ? [
+    { key: 'ios', label: 'iPhone', hint: 'Escanéalo con la cámara del iPhone para abrir RAP en el App Store' }
+  ] : [
     { key: 'play', label: 'Android', hint: 'Escanéalo con la cámara para abrir RAP en Google Play' },
     { key: 'web', label: 'iPhone y PC', hint: 'Abre RAP en el navegador; en iPhone, en Safari toca Compartir › «Agregar a inicio»' }
   ];
-  const initial = isIOS ? 'web' : 'play';
+  const initial = isNativeIOS ? 'ios' : isIOS ? 'web' : 'play';
+  const shareText = isNativeIOS ? SHARE_TEXT_IOS : SHARE_TEXT;
 
   renderSubSheet(container, props, {
     title: 'Compartir RAP',
     hint: 'Muéstrale este código a otra persona para que instale la app',
     body: `
       <div class="settings-block share-doc">
-        <div class="text-scale-options share-tabs" role="tablist">
+        ${options.length > 1 ? `<div class="text-scale-options share-tabs" role="tablist">
           ${options.map((o) => `
             <button class="text-scale-option${o.key === initial ? ' active' : ''}" role="tab" data-qr="${o.key}">${esc(o.label)}</button>
           `).join('')}
-        </div>
+        </div>` : ''}
         <div class="share-qr" id="share-qr" aria-label="Código QR"></div>
         <div class="settings-hint share-qr-hint" id="share-qr-hint"></div>
         <div class="share-qr-url" id="share-qr-url"></div>
@@ -112,14 +116,14 @@ function renderShareSheet(container, props) {
       root.querySelectorAll('[data-qr]').forEach((b) => b.addEventListener('click', () => show(b.getAttribute('data-qr'))));
 
       root.querySelector('#btn-share-app')?.addEventListener('click', async () => {
-        const data = { title: 'RAP Oración', text: SHARE_TEXT };
+        const data = { title: 'RAP Oración', text: shareText };
         try {
           if (isNative) {
             await Share.share({ ...data, dialogTitle: 'Compartir RAP' });
           } else if (navigator.share) {
             await navigator.share(data);
           } else {
-            await navigator.clipboard.writeText(SHARE_TEXT);
+            await navigator.clipboard.writeText(shareText);
             alert('Enlaces copiados para compartir.');
           }
         } catch {
@@ -367,7 +371,9 @@ export function renderSettingsModal(container, props) {
         body: 'Nunca estás demasiado ocupado para no orar. Tómate 2 minutos hoy.'
       });
     } else {
-      alert('Habilita los permisos de notificaciones en los ajustes de tu navegador.');
+      alert(isNativeIOS
+        ? 'Permite las notificaciones de RAP en los Ajustes del iPhone.'
+        : 'Habilita los permisos de notificaciones en los ajustes de tu navegador.');
     }
   });
 

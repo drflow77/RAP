@@ -6,5 +6,8 @@ export const isNative = Boolean(window.Capacitor?.isNativePlatform?.());
 // ¿Es la app nativa de iPhone/iPad?
 export const isNativeIOS = isNative && window.Capacitor?.getPlatform?.() === 'ios';
 
+// ¿Es la app nativa de Android?
+export const isNativeAndroid = isNative && window.Capacitor?.getPlatform?.() === 'android';
+
 // Para los estilos que solo cambian en la app nativa (html[data-native]).
 if (isNative) document.documentElement.setAttribute('data-native', '');

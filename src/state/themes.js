@@ -1,4 +1,6 @@
 // Los 7 temas de color de la app. La clave se persiste en settings.theme.
+import { SystemBars, SystemBarsStyle } from '@capacitor/core';
+import { isNativeAndroid } from '../platform.js';
 
 export const THEMES = [
   { key: 'bosque',  label: 'Bosque',  swatch: '#7FC8A0' },
@@ -19,6 +21,9 @@ export const THEME_BG = {
   negro: '#000000',
   navidad: '#0B1A13'
 };
+
+// Temas de fondo claro: la hora y la batería del teléfono van en oscuro.
+const LIGHT_THEMES = ['marfil', 'lavanda', 'rosa'];
 
 export const CONFETTI_PALETTES = {
   bosque: ['#7FC8A0', '#BFE6CE', '#EDF3EF', '#3E8C6A'],
@@ -65,8 +70,17 @@ export function applyTheme(theme) {
   document.documentElement.setAttribute('data-theme', key);
   const meta = document.querySelector('meta[name="theme-color"]');
   if (meta) meta.setAttribute('content', THEME_BG[key]);
+  syncSystemBars(key);
   syncSnow(key);
   return key;
+}
+
+// En la app de Android, la hora y los íconos de arriba siguen el modo claro u
+// oscuro del teléfono, no el color de RAP: se perdían sobre el fondo.
+function syncSystemBars(key) {
+  if (!isNativeAndroid) return;
+  const style = LIGHT_THEMES.includes(key) ? SystemBarsStyle.Light : SystemBarsStyle.Dark;
+  SystemBars.setStyle({ style }).catch(() => {});
 }
 
 // Temporada navideña: del 1 de diciembre al 6 de enero (Reyes).

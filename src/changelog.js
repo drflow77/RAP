@@ -1,7 +1,16 @@
 // Historial de versiones. La primera entrada es la versión actual: se muestra
 // en Ajustes y en la barra lateral. Súbela (y añade sus cambios) con cada
 // publicación, y mantén igual package.json y el CACHE_NAME de public/sw.js.
-export const CHANGELOG = [
+import { isNativeIOS } from './platform.js';
+
+const HISTORY = [
+  {
+    version: '1.15.1',
+    date: '2026-12-31',
+    changes: [
+      'Corregido: en la app de Android, la hora y la batería casi no se veían con algunos colores de RAP; ahora se leen bien con todos'
+    ]
+  },
   {
     version: '1.15.0',
     date: '2026-12-31',
@@ -238,4 +247,14 @@ export const CHANGELOG = [
   }
 ];
 
-export const APP_VERSION = CHANGELOG[0].version;
+export const APP_VERSION = HISTORY[0].version;
+
+// En la app de iPhone no se muestran los cambios que hablan de Android, de la
+// versión web o de la computadora: ahí no aplican.
+const OTHER_PLATFORMS = /Android|Google Play|versión web|navegador|computadora|versión PC/i;
+
+export const CHANGELOG = isNativeIOS
+  ? HISTORY
+    .map((v) => ({ ...v, changes: v.changes.filter((t) => !OTHER_PLATFORMS.test(t)) }))
+    .filter((v) => v.changes.length > 0)
+  : HISTORY;
