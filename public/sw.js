@@ -31,7 +31,8 @@
 // v31: La Biblia en Español Sencillo, segunda versión en el lector (1.14.0).
 // v32: voz del sistema (Siri) en Safari de Mac (1.14.1).
 // v33: la pausa de la lectura continúa donde se quedó (1.14.2).
-const CACHE_NAME = 'rap-app-v33';
+// v34: menú inferior renovado y estilo de vidrio en los botones (1.15.0).
+const CACHE_NAME = 'rap-app-v34';
 // Caché aparte para las fuentes de Google: no se borra al subir de versión,
 // porque su contenido no cambia y volver a descargarlas es caro.
 const FONT_CACHE = 'rap-fonts-v1';

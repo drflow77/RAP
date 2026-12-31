@@ -122,6 +122,10 @@ function setTheme(themeKey) {
 // render, por eso el latido pendiente se guarda aquí.
 let bibleHeartbeat = true;
 
+// El botón del menú que se acaba de tocar rebota una vez. Igual que el latido,
+// se guarda aquí porque la barra se vuelve a crear en cada render.
+let navPop = null;
+
 // La llama de la racha da un pulso cuando el contador sube (al marcar «ya
 // oré»). El encabezado se vuelve a crear en cada render, por eso el pulso
 // pendiente también se guarda aquí.
@@ -130,27 +134,29 @@ let streakPulse = false;
 function renderBottomNav() {
   const appIcon = `<img class="nav-center-img" src="${import.meta.env.BASE_URL}icons/nav-biblia.svg" alt="" aria-hidden="true">`;
   const tabs = [
-    { key: 'today', label: 'Hoy', icon: icons.book },
-    { key: 'answered', label: 'Respondidas', icon: icons.starOutline },
+    { key: 'today', label: 'Hoy', icon: icons.navToday },
+    { key: 'answered', label: 'Respondidas', icon: icons.navAnswered },
     { key: 'bible', label: 'Biblia', icon: appIcon, center: true },
-    { key: 'explore', label: '365 Días', icon: icons.grid },
-    { key: 'settings', label: 'Ajustes', icon: icons.gear }
+    { key: 'explore', label: '365 Días', icon: icons.navExplore },
+    { key: 'settings', label: 'Ajustes', icon: icons.navSettings }
   ];
 
   const navEl = document.createElement('nav');
   navEl.className = 'bottom-nav';
   navEl.innerHTML = tabs.map((t) => `
-    <button class="nav-item ${t.center ? 'nav-center' : ''} ${t.center && bibleHeartbeat ? 'beating' : ''} ${appState.currentTab === t.key ? 'active' : ''}" data-tab="${t.key}">
-      ${t.icon}
+    <button class="nav-item ${t.center ? 'nav-center' : ''} ${t.center && bibleHeartbeat ? 'beating' : ''} ${!t.center && navPop === t.key ? 'pop' : ''} ${appState.currentTab === t.key ? 'active' : ''}" data-tab="${t.key}"${appState.currentTab === t.key ? ' aria-current="page"' : ''}>
+      ${t.center ? t.icon : `<i class="nav-icon">${t.icon}</i>`}
       <span>${t.label}</span>
     </button>
   `).join('');
   bibleHeartbeat = false;
+  navPop = null;
 
   navEl.querySelectorAll('.nav-item').forEach((btn) => {
     btn.addEventListener('click', () => {
       const key = btn.getAttribute('data-tab');
       if (key === 'bible') bibleHeartbeat = true;
+      navPop = key;
       // Ajustes abre la hoja modal; no es una pestaña de contenido como las demás.
       if (key === 'settings') {
         appState.isSettingsOpen = true;
@@ -162,6 +168,17 @@ function renderBottomNav() {
   });
 
   return navEl;
+}
+
+// Con letra muy grande «Respondidas» no cabía y salía cortada («Respondi…»).
+// Se achica la letra de todo el menú, solo lo necesario para que quepa.
+function fitNavLabels(navEl) {
+  navEl.style.removeProperty('--nav-fit');
+  const ratios = [...navEl.querySelectorAll('.nav-item span')]
+    .filter((label) => label.clientWidth > 0)
+    .map((label) => label.clientWidth / label.scrollWidth);
+  const fit = Math.min(1, ...ratios);
+  if (fit < 1) navEl.style.setProperty('--nav-fit', (fit * 0.98).toFixed(3));
 }
 
 // Navegador de fecha + selector de pasos RAP
@@ -560,7 +577,11 @@ async function renderApp() {
   }
 
   // 5. Navegación inferior
-  appCol.appendChild(renderBottomNav());
+  const bottomNav = renderBottomNav();
+  appCol.appendChild(bottomNav);
+  requestAnimationFrame(() => fitNavLabels(bottomNav));
+  // La tipografía puede llegar después que el menú y cambiarle el ancho
+  document.fonts?.ready.then(() => fitNavLabels(bottomNav));
 
   // Con la portada o Ajustes abiertos, de fondo queda toda la app (más alta
   // que una pantalla) debajo de un overlay fixed con su propio scroll. En

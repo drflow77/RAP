@@ -1,9 +1,9 @@
 /* ==========================================================================
-   RAP · Prueba de Liquid Glass (rama liquid-glass)
+   RAP · Estilo de vidrio (Liquid Glass)
    El vidrio va solo en los controles: pasos R·A·P, Escuchar, el botón
    principal y la barra inferior. Las tarjetas y el texto siguen sólidos.
-   Se carga después de style.css y no cambia nada de él: para quitar la
-   prueba basta con borrar este archivo y su <link> en index.html.
+   Se carga después de style.css y no cambia nada de él: para quitarlo
+   basta con borrar este archivo y su <link> en index.html.
    Si el teléfono pide menos transparencia o más contraste, o el navegador
    no tiene desenfoque, los controles vuelven a verse sólidos.
    ========================================================================== */
@@ -96,9 +96,10 @@
   border-radius: 999px;
 }
 
+/* El paso donde estás va sólido: con el tinte al 30 % costaba verlo */
 .step-indicator.active {
-  background: color-mix(in srgb, var(--acc) 30%, transparent);
-  color: var(--ink);
+  background: var(--lg-acc);
+  color: var(--accInk);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35);
 }
 
@@ -111,6 +112,14 @@
 .audio-btn.active {
   background: color-mix(in srgb, var(--lg-play) 18%, rgba(var(--lg-base), var(--lg-alpha)));
   color: var(--ink);
+}
+
+/* Pausar y Repetir conservan el contorno verde; sin él, en los temas claros
+   no parecían botones. El segundo píxel va por dentro para no mover nada. */
+.audio-btn.active,
+.audio-btn.outline {
+  border-color: var(--play);
+  box-shadow: inset 0 0 0 1px var(--play), 0 4px 12px rgba(0, 0, 0, .12);
 }
 
 /* Botón principal: cápsula teñida con el color del tema */
@@ -130,14 +139,39 @@
   width: calc(100% - 24px);
   max-width: 456px;
   border-radius: 999px;
-  padding: 8px 6px 9px;
+  padding: 7px 8px 8px;
 }
 
-/* Biblia al centro: menos elevada y con aro de vidrio en vez del halo azul */
+/* El devocional se desvanece al llegar al pie de la pantalla: por debajo de
+   la barra flotante se asomaban renglones cortados */
+.app-container::after {
+  content: '';
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: calc(max(10px, var(--safe-bottom)) + 46px);
+  background: linear-gradient(180deg, transparent, var(--bg) 62%);
+  pointer-events: none;
+  z-index: 4;
+}
+
+@media (min-width: 900px) {
+  .app-container::after { display: none; }
+}
+
+/* Las acciones de un versículo flotan arriba del logo del centro, sin taparlo */
+@media (max-width: 899px) {
+  .bible-selection {
+    bottom: calc(max(10px, var(--safe-bottom)) + 96px);
+  }
+}
+
+/* Biblia al centro: la más grande, con aro de vidrio en vez del halo azul */
 .nav-center .nav-center-img {
-  width: 48px;
-  height: 48px;
-  margin-top: -20px;
+  width: 58px;
+  height: 58px;
+  margin-top: -26px;
   border: 2px solid var(--lg-edge);
   box-shadow: 0 6px 16px rgba(0, 0, 0, .30), inset 0 1px 0 rgba(255, 255, 255, .5);
 }

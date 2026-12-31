@@ -42,6 +42,15 @@ export const icons = {
 
   external: `<svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M7 1.8h3.2V5M10.2 1.8 5.6 6.4M9 7.4v2c0 .5-.4.8-.8.8H2.6a.8.8 0 0 1-.8-.8V3.8c0-.5.4-.8.8-.8h2"/></svg>`,
 
+  // Menú inferior: íconos rellenos, que se distinguen mejor que los de línea
+  navToday: `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M11.2 6.4C9.4 5 6.9 4.3 3.7 4.3c-.7 0-1.2.5-1.2 1.2v11.3c0 .7.5 1.2 1.2 1.2 3 0 5.6.6 7.5 1.9V6.4Z"/><path d="M12.8 6.4c1.8-1.4 4.3-2.1 7.5-2.1.7 0 1.2.5 1.2 1.2v11.3c0 .7-.5 1.2-1.2 1.2-3 0-5.6.6-7.5 1.9V6.4Z"/></svg>`,
+
+  navAnswered: `<svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="m12 3.3 2.7 5.5 6 .9-4.35 4.2 1 6L12 17.1l-5.35 2.8 1-6L3.3 9.7l6-.9L12 3.3Z"/></svg>`,
+
+  navExplore: `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M7 4.2h10a4 4 0 0 1 4 4V17a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V8.2a4 4 0 0 1 4-4ZM3 8.6v1.5h18V8.6H3ZM6.7 13.3a1.3 1.3 0 1 0 2.6 0a1.3 1.3 0 1 0-2.6 0ZM10.7 13.3a1.3 1.3 0 1 0 2.6 0a1.3 1.3 0 1 0-2.6 0ZM14.7 13.3a1.3 1.3 0 1 0 2.6 0a1.3 1.3 0 1 0-2.6 0ZM6.7 17.2a1.3 1.3 0 1 0 2.6 0a1.3 1.3 0 1 0-2.6 0ZM10.7 17.2a1.3 1.3 0 1 0 2.6 0a1.3 1.3 0 1 0-2.6 0Z"/><rect x="7" y="2" width="2.2" height="4.5" rx="1.1"/><rect x="14.8" y="2" width="2.2" height="4.5" rx="1.1"/></svg>`,
+
+  navSettings: `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="12" r="5.2" fill="none" stroke="currentColor" stroke-width="4.2"/><rect x="10.1" y="1.8" width="3.8" height="5" rx="1.2"/><rect x="10.1" y="1.8" width="3.8" height="5" rx="1.2" transform="rotate(45 12 12)"/><rect x="10.1" y="1.8" width="3.8" height="5" rx="1.2" transform="rotate(90 12 12)"/><rect x="10.1" y="1.8" width="3.8" height="5" rx="1.2" transform="rotate(135 12 12)"/><rect x="10.1" y="1.8" width="3.8" height="5" rx="1.2" transform="rotate(180 12 12)"/><rect x="10.1" y="1.8" width="3.8" height="5" rx="1.2" transform="rotate(225 12 12)"/><rect x="10.1" y="1.8" width="3.8" height="5" rx="1.2" transform="rotate(270 12 12)"/><rect x="10.1" y="1.8" width="3.8" height="5" rx="1.2" transform="rotate(315 12 12)"/></svg>`,
+
   starOutline: `<svg width="19" height="19" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m10 2.8 2.2 4.6 5 .7-3.6 3.5.9 5-4.5-2.4-4.5 2.4.9-5L2.8 8.1l5-.7L10 2.8Z" stroke-linejoin="round"/></svg>`,
 
   calendar: `<svg width="19" height="19" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3" y="4.2" width="14" height="13" rx="3"/><path d="M3 8.2h14M7 2.6v2.6M13 2.6v2.6"/></svg>`,

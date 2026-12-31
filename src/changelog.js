@@ -3,6 +3,15 @@
 // publicación, y mantén igual package.json y el CACHE_NAME de public/sw.js.
 export const CHANGELOG = [
   {
+    version: '1.15.0',
+    date: '2026-12-31',
+    changes: [
+      'Menú de abajo renovado: botones redondos más grandes, cada uno con su color, que rebotan al tocarlos; la pestaña donde estás se llena de color',
+      'Los nombres del menú se leen mejor y crecen con el tamaño de texto que elijas en Ajustes',
+      'Nuevo estilo de vidrio en «Escuchar», «Pausar», los pasos R · A · P, el botón principal y el menú; si tu teléfono pide menos transparencia, se ven sólidos'
+    ]
+  },
+  {
     version: '1.14.2',
     date: '2026-12-27',
     changes: [
